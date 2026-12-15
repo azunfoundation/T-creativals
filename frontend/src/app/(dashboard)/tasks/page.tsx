@@ -612,56 +612,43 @@ export default function TasksPage() {
   const completionTrend = pctChangeOverWeek(doneTasks.map((t) => t.updated_at));
 
   return (
-    <div style={{ maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div className="calm-page" style={{ maxWidth: '100%' }}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+      <header className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
-            <CheckSquare size={22} style={{ color: 'var(--accent)' }} />
-            Tasks
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Tasks</h1>
             <HelpIcon title="Tasks" content={{
               what: 'A Task is one unit of work that belongs to a project, optionally assigned to a teammate.',
               why: 'Breaking a project into tasks makes it possible to track who is doing what, and whether the project is on track.',
               when: 'Create a task for anything that takes real time and needs to be tracked to completion.',
             }} />
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '4px' }}>
-            Plan, organize and track tasks across projects.
+          </div>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
+            Plan, organize, and track tasks across projects.
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          {/* Role-Aware Quick Toggle Bar */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '2px', background: 'var(--surface-elevated)', padding: '3px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
+        <div className="calm-head-actions">
+          {/* Scope segmented toggle */}
+          <div className="seg">
             <button
+              type="button"
               onClick={() => handleScopeChange('my_tasks')}
-              className="btn btn-sm"
-              style={{
-                background: activeScope === 'my_tasks' ? 'var(--accent)' : 'transparent',
-                color: activeScope === 'my_tasks' ? '#fff' : 'var(--text-secondary)',
-                fontWeight: activeScope === 'my_tasks' ? 600 : 500,
-                padding: '0.375rem 0.75rem',
-                borderRadius: 'var(--radius-sm)',
-                display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem'
-              }}
+              className={`seg-item${activeScope === 'my_tasks' ? ' active' : ''}`}
+              style={{ padding: '0.375rem 0.875rem' }}
               title="View tasks assigned to me"
             >
-              <User size={14} /> My Tasks
+              <User size={14} /> My tasks
             </button>
 
             {canViewDepartment && (
               <button
+                type="button"
                 onClick={() => handleScopeChange('department')}
-                className="btn btn-sm"
-                style={{
-                  background: activeScope === 'department' ? 'var(--accent)' : 'transparent',
-                  color: activeScope === 'department' ? '#fff' : 'var(--text-secondary)',
-                  fontWeight: activeScope === 'department' ? 600 : 500,
-                  padding: '0.375rem 0.75rem',
-                  borderRadius: 'var(--radius-sm)',
-                  display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem'
-                }}
+                className={`seg-item${activeScope === 'department' ? ' active' : ''}`}
+                style={{ padding: '0.375rem 0.875rem' }}
                 title="View tasks for my department"
               >
                 <Users size={14} /> Department
@@ -670,113 +657,84 @@ export default function TasksPage() {
 
             {canViewAll && (
               <button
+                type="button"
                 onClick={() => handleScopeChange('all_tasks')}
-                className="btn btn-sm"
-                style={{
-                  background: activeScope === 'all_tasks' ? 'var(--accent)' : 'transparent',
-                  color: activeScope === 'all_tasks' ? '#fff' : 'var(--text-secondary)',
-                  fontWeight: activeScope === 'all_tasks' ? 600 : 500,
-                  padding: '0.375rem 0.75rem',
-                  borderRadius: 'var(--radius-sm)',
-                  display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem'
-                }}
+                className={`seg-item${activeScope === 'all_tasks' ? ' active' : ''}`}
+                style={{ padding: '0.375rem 0.875rem' }}
                 title="View all company tasks"
               >
-                <FolderOpen size={14} /> All Tasks
+                <FolderOpen size={14} /> All tasks
               </button>
             )}
           </div>
 
           <button
             onClick={() => setShowCategoriesModal(true)}
-            className="btn btn-sm"
-            style={{ background: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '6px' }}
+            className="btn home-btn-ghost btn-sm"
           >
             <TagIcon size={14} style={{ color: 'var(--accent)' }} /> Categories
           </button>
 
           {/* Toggle view mode */}
-          <div style={{ background: 'var(--surface-elevated)', borderRadius: 'var(--radius-md)', padding: '3px', display: 'flex', gap: '2px', border: '1px solid var(--border)' }}>
+          <div className="seg" aria-label="View mode">
             <button
+              type="button"
               onClick={() => setViewMode('kanban')}
-              className="btn btn-sm"
-              style={{
-                background: viewMode === 'kanban' ? 'var(--accent)' : 'transparent',
-                color: viewMode === 'kanban' ? '#fff' : 'var(--text-secondary)',
-                padding: '0.375rem 0.75rem',
-                borderRadius: 'var(--radius-sm)',
-                display: 'flex', alignItems: 'center', gap: '4px'
-              }}
+              className={`seg-item${viewMode === 'kanban' ? ' active' : ''}`}
+              style={{ padding: '0.375rem 0.875rem' }}
             >
               <LayoutGrid size={14} /> Board
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('list')}
-              className="btn btn-sm"
-              style={{
-                background: viewMode === 'list' ? 'var(--accent)' : 'transparent',
-                color: viewMode === 'list' ? '#fff' : 'var(--text-secondary)',
-                padding: '0.375rem 0.75rem',
-                borderRadius: 'var(--radius-sm)',
-                display: 'flex', alignItems: 'center', gap: '4px'
-              }}
+              className={`seg-item${viewMode === 'list' ? ' active' : ''}`}
+              style={{ padding: '0.375rem 0.875rem' }}
             >
               <List size={14} /> List
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Main Content Area */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', minWidth: 0 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', minWidth: 0 }}>
           
           {/* Status Metrics Row */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.875rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.875rem' }}>
             {STATUS_COLUMNS.map((col) => {
               const count = taskList.filter((t) => t.status === col.id).length;
               const Icon = col.icon;
               return (
-                <div key={col.id} style={{
-                  background: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius-lg)',
-                  padding: '1.25rem 1rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.75rem',
-                  transition: 'box-shadow var(--transition-fast)',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-                    <span style={{
-                      width: 38, height: 38, borderRadius: '10px',
+                <div key={col.id} className="card sum-card">
+                  <span
+                    className="home-ic"
+                    style={{
                       background: `color-mix(in srgb, ${col.color} 14%, transparent)`,
                       color: col.color,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
-                    }}>
-                      <Icon size={18} />
-                    </span>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: col.color, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      {col.label}
-                    </span>
+                    }}
+                  >
+                    <Icon size={19} />
+                  </span>
+                  <div>
+                    <div className="sum-card-num">{count}</div>
+                    <div className="sum-card-lbl">{col.label}</div>
                   </div>
-                  <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1 }}>{count}</div>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{count === 1 ? 'Task' : 'Tasks'}</span>
                 </div>
               );
             })}
           </div>
 
-          {/* Filter Bar — borderless, clean */}
+          {/* Filter Bar */}
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
-              <Search size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <div className="calm-search" style={{ flex: 1, minWidth: '220px', width: 'auto' }}>
+              <Search size={15} className="calm-search-icon" />
               <input
                 type="text"
-                placeholder="Search tasks by title, keyword..."
+                placeholder="Find a task by title or keyword"
                 value={searchQuery ?? ''}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="form-input"
-                style={{ paddingLeft: '2.25rem', height: '38px', fontSize: '0.875rem', width: '100%' }}
+                className="calm-search-input"
               />
             </div>
 

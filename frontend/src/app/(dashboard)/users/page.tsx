@@ -183,23 +183,23 @@ export default function UsersPage() {
   };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto' }}>
+    <div className="calm-page">
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+      <header className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.375rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            User Management
-            <HelpIcon title="User Management" content={{
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">People</h1>
+            <HelpIcon title="People" content={{
               what: 'Every person who signs in to Creativals OS has a user account here — with roles that control what they can do, and departments that say which team they are on.',
               why: 'Keeping roles, departments, and statuses correct is what keeps the right people seeing the right things across the whole app.',
               when: 'Come here to invite a new team member, change someone\'s role or department, or deactivate someone who has left.',
             }} />
-          </h1>
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
             Manage team members, roles, and access.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+        <div className="calm-head-actions">
           <HowToUseGuide moduleKey="users" title="How User Management Works" content={USERS_HOWTO} />
           {canCreate && (
             <button
@@ -207,79 +207,69 @@ export default function UsersPage() {
               onClick={() => { setEditUser(null); setModalOpen(true); }}
               className="btn btn-primary"
             >
-              <Plus size={16} /> Invite User
+              <Plus size={16} strokeWidth={2.5} /> Invite person
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       {/* Filter bar */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: '0.75rem',
-        marginBottom: '1rem', flexWrap: 'wrap',
-      }}>
+      <div className="calm-toolbar">
         {/* Search */}
-        <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
-          <Search size={15} style={{
-            position: 'absolute', left: '0.75rem', top: '50%',
-            transform: 'translateY(-50%)',
-            color: 'var(--text-muted)', pointerEvents: 'none',
-          }} />
+        <div className="calm-search" style={{ flex: 1, minWidth: 220, width: 'auto' }}>
+          <Search size={15} className="calm-search-icon" />
           <input
             id="user-search"
             type="text"
-            placeholder="Search by name or email…"
+            placeholder="Find a person by name or email"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="form-input"
-            style={{ paddingLeft: '2.25rem' }}
+            className="calm-search-input"
           />
         </div>
 
-        <Filter size={15} style={{ color: 'var(--text-muted)' }} />
+        <div className="calm-toolbar-right">
+          {/* Status */}
+          <select
+            id="filter-status"
+            value={statusFilter}
+            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+            className="form-input"
+            style={{ width: 145, height: 38, borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
+          >
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
 
-        {/* Status */}
-        <select
-          id="filter-status"
-          value={statusFilter}
-          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-          className="form-input"
-          style={{ width: 140 }}
-        >
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-        </select>
-        <HelpIcon text="Active users can sign in; Inactive users are blocked from signing in but keep their history." />
+          {/* Department */}
+          <select
+            id="filter-dept"
+            value={deptFilter}
+            onChange={(e) => { setDeptFilter(e.target.value); setPage(1); }}
+            className="form-input"
+            style={{ width: 165, height: 38, borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
+          >
+            <option value="">All departments</option>
+            {(deptsData || []).map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+          </select>
 
-        {/* Department */}
-        <select
-          id="filter-dept"
-          value={deptFilter}
-          onChange={(e) => { setDeptFilter(e.target.value); setPage(1); }}
-          className="form-input"
-          style={{ width: 160 }}
-        >
-          <option value="">All departments</option>
-          {(deptsData || []).map((d) => (
-            <option key={d.id} value={d.id}>{d.name}</option>
-          ))}
-        </select>
-
-        {/* Role */}
-        <select
-          id="filter-role"
-          value={roleFilter}
-          onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
-          className="form-input"
-          style={{ width: 160 }}
-        >
-          <option value="">All roles</option>
-          {(rolesData || []).map((r) => (
-            <option key={r.id} value={r.id}>{r.display_name}</option>
-          ))}
-        </select>
-        <HelpIcon text="A role controls what the user is allowed to do (e.g. Admin, Designer). A department is just which team they belong to." />
+          {/* Role */}
+          <select
+            id="filter-role"
+            value={roleFilter}
+            onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
+            className="form-input"
+            style={{ width: 160, height: 38, borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
+          >
+            <option value="">All roles</option>
+            {(rolesData || []).map((r) => (
+              <option key={r.id} value={r.id}>{r.display_name}</option>
+            ))}
+          </select>
+        </div>
       </div>
       
       {/* API Error Banner */}

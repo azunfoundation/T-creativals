@@ -7,16 +7,16 @@ import { useTheme } from 'next-themes';
 import {
   LayoutDashboard, Users, Building2, Package, FileText, Receipt,
   FolderKanban, CheckSquare, Clock, Calendar, CreditCard,
-  Banknote, BarChart3, Settings, ChevronLeft, ChevronRight,
-  Search, Bell, Sun, Moon, LogOut, User, ChevronDown,
-  UserCog, ShieldCheck, Sparkles, Briefcase,
-  DollarSign, Shield, Plus,
-  Zap, Home, ArrowRight, Command, KeyRound, Wallet, Heart,
+  Banknote, BarChart3, Settings, ChevronRight,
+  Search, Bell, Sun, Moon, LogOut, User,
+  UserCog, ShieldCheck, Sparkles,
+  Home, ArrowRight, Command, KeyRound, Wallet, Heart, TrendingUp,
 } from 'lucide-react';
 import { cn, getInitials } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
 import { useQuery } from '@tanstack/react-query';
-import { alerts as alertsApi, platformSettings as settingsApi, SystemSettings } from '@/lib/api';
+import { alerts as alertsApi, platformSettings as settingsApi, reports as reportsApi, SystemSettings } from '@/lib/api';
+import { useWorkspace } from '@/providers/WorkspaceProvider';
 import AlertsDrawer from './AlertsDrawer';
 import { StickyProjectSwitcher } from './StickyProjectSwitcher';
 
@@ -79,10 +79,11 @@ const NAV_AREAS: NavArea[] = [
     label: 'Money',
     icon: Wallet,
     items: [
-      { label: 'Invoices', icon: Receipt,    href: '/invoices', permissions: ['invoices.view'], keywords: 'billing payments' },
-      { label: 'Expenses', icon: CreditCard, href: '/expenses', permissions: ['expenses.view'] },
-      { label: 'Payroll',  icon: Banknote,   href: '/payroll',  permissions: ['payroll.view'],  keywords: 'salary payslips' },
-      { label: 'Reports',  icon: BarChart3,  href: '/reports',  permissions: ['reports.view'],  keywords: 'finance analytics' },
+      { label: 'Invoices',      icon: Receipt,    href: '/invoices',              permissions: ['invoices.view'],         keywords: 'billing payments' },
+      { label: 'Expenses',      icon: CreditCard, href: '/expenses',              permissions: ['expenses.view'] },
+      { label: 'Payroll',       icon: Banknote,   href: '/payroll',               permissions: ['payroll.view'],          keywords: 'salary payslips' },
+      { label: 'Profitability', icon: TrendingUp, href: '/reports/profitability', permissions: ['reports.view_financial'], keywords: 'margins project profit' },
+      { label: 'Reports',       icon: BarChart3,  href: '/reports',               permissions: ['reports.view'],          keywords: 'finance analytics' },
     ],
   },
   {
@@ -113,7 +114,7 @@ const isUnder = (pathname: string, href: string) => pathname === href || pathnam
 // Each action carries the same permission string the backend enforces, so
 // the menu never offers a create the server would 403. "New Expense" has no
 // requirement — any employee may log their own expenses.
-const QUICK_CREATE_ACTIONS = [
+export const QUICK_CREATE_ACTIONS = [
   { label: 'New Lead',    icon: Users,        href: '/crm?new=true',      color: '#7c3aed', permissions: ['leads.create'] },
   { label: 'New Client',  icon: Building2,    href: '/clients?new=true',  color: '#2563eb', permissions: ['clients.create'] },
   { label: 'New Quote',   icon: FileText,     href: '/quotes/create',     color: '#0891b2', permissions: ['quotes.create'] },
@@ -227,11 +228,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [logoImageError, setLogoImageError] = useState(false);
 
   const userMenuRef = useRef<HTMLDivElement>(null);
-  const quickCreateRef = useRef<HTMLDivElement>(null);
   const prevUnreadIdsRef = useRef<Set<number>>(new Set());
   const isFirstLoadRef = useRef(true);
 
@@ -282,6 +281,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
+  const { activeProjectId } = useWorkspace();
   const { data: settings } = useQuery<SystemSettings>({
     queryKey: ['systemSettings'],
     queryFn: async () => {
@@ -289,6 +289,28 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       return res.data;
     },
   });
+
+  // Share the cached dashboard summary query so the Money pill displays live attention counts
+  // without issuing extra requests when on Home.
+  const { data: shellSummary } = useQuery<any>({
+    queryKey: ['dashboard', 'summary', activeProjectId],
+    queryFn: async () => {
+      try {
+        const res = await reportsApi.getDashboardSummary(activeProjectId ? { project_id: activeProjectId } : undefined);
+        return res.data;
+      } catch {
+        return null;
+      }
+    },
+    enabled: !!user,
+    staleTime: 60_000,
+  });
+
+  const moneyBadgeCount = useMemo(() => {
+    const counts = shellSummary?.attention_required?.counts;
+    if (!counts) return 0;
+    return Number(counts.invoices || 0);
+  }, [shellSummary]);
 
   useEffect(() => {
     setLogoImageError(false);
@@ -299,7 +321,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmdOpen((p) => !p); }
       if (e.key === 'Escape') {
         setUserMenuOpen(false);
-        setQuickCreateOpen(false);
       }
     };
     window.addEventListener('keydown', handler);
@@ -309,7 +330,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) setUserMenuOpen(false);
-      if (quickCreateRef.current && !quickCreateRef.current.contains(e.target as Node)) setQuickCreateOpen(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -327,7 +347,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, [router]);
   const toggleTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
   const breadcrumbs = useBreadcrumbs(pathname);
-  const companyName = settings?.company?.company_name || 'Creativals OS';
+  const companyName = settings?.company?.company_name || 'Creativals';
 
   // Browser tab shows where you are (and how many alerts are waiting), so
   // several open tabs can be told apart.
@@ -344,7 +364,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
     setUserMenuOpen(false);
-    setQuickCreateOpen(false);
   }, [pathname]);
 
   // Which areas this person can see, and which one the current page is in.
@@ -362,6 +381,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     [areas, pathname]
   );
   const subItems = activeArea && activeArea.items.length > 1 ? activeArea.items : [];
+  const activeSubHref = useMemo(() => {
+    const matches = subItems.filter((item) => isUnder(pathname, item.href));
+    if (matches.length === 0) return '';
+    return matches.reduce((best, cur) => (cur.href.length > best.href.length ? cur : best)).href;
+  }, [subItems, pathname]);
   const isDark = mounted && resolvedTheme === 'dark';
 
   return (
@@ -381,7 +405,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                 />
               ) : (
-                <Zap size={16} color="#fff" strokeWidth={2.5} />
+                <Sparkles size={17} color="#fff" strokeWidth={2.2} />
               )}
             </span>
             <span className="tnav-brand-name">{companyName}</span>
@@ -391,6 +415,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {areas.map((area) => {
               const Icon = area.icon;
               const active = activeArea?.id === area.id;
+              const badge = area.id === 'money' ? moneyBadgeCount : 0;
               return (
                 <Link
                   key={area.id}
@@ -400,6 +425,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 >
                   <Icon size={16} />
                   <span>{area.label}</span>
+                  {badge > 0 && <em className="tnav-pill-count">{badge > 99 ? '99+' : badge}</em>}
                 </Link>
               );
             })}
@@ -421,54 +447,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
             <StickyProjectSwitcher />
 
-            {/* Quick Create */}
-            <div ref={quickCreateRef} style={{ position: 'relative' }}>
-              <button
-                id="quick-create-trigger"
-                className="tnav-new"
-                onClick={() => setQuickCreateOpen((p) => !p)}
-                aria-label="Create new"
-                aria-haspopup="menu"
-                aria-expanded={quickCreateOpen}
-              >
-                <Plus size={16} strokeWidth={2.5} />
-                <span>New</span>
-              </button>
-              {quickCreateOpen && (
-                <div className="quick-create-menu" role="menu">
-                  <div className="quick-create-section-label">Create new</div>
-                  {QUICK_CREATE_ACTIONS.filter((action) => hasPermission(action.permissions)).map((action) => {
-                    const Icon = action.icon;
-                    return (
-                      <Link
-                        key={action.href}
-                        href={action.href}
-                        className="quick-create-item"
-                        role="menuitem"
-                        onClick={(e) => {
-                          setQuickCreateOpen(false);
-                          if (action.href.includes('?') && action.href.split('?')[0] === pathname) {
-                            e.preventDefault();
-                            goTo(action.href);
-                          }
-                        }}
-                      >
-                        <span style={{
-                          width: 28, height: 28, borderRadius: 9,
-                          background: action.color + '18',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          flexShrink: 0,
-                        }}>
-                          <Icon size={14} style={{ color: action.color }} />
-                        </span>
-                        {action.label}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
             {/* Bell */}
             <button
               id="alerts-bell"
@@ -479,9 +457,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               aria-haspopup="dialog"
             >
               <Bell size={18} />
-              {unreadCount > 0 && (
-                <span className="tnav-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
-              )}
+              {unreadCount > 0 && <span className="tnav-bell-dot" aria-hidden="true" />}
             </button>
 
             {/* User Menu */}
@@ -556,7 +532,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <nav className="subnav" aria-label={`${activeArea?.label} sections`}>
             <div className="subnav-inner">
               {subItems.map((item) => {
-                const active = isUnder(pathname, item.href);
+                const active = activeSubHref === item.href;
                 return (
                   <Link
                     key={item.href}
@@ -594,14 +570,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {areas.map((area) => {
             const Icon = area.icon;
             const active = activeArea?.id === area.id;
+            const badge = area.id === 'money' ? moneyBadgeCount : 0;
             return (
               <Link
                 key={area.id}
                 href={area.items[0].href}
                 className={cn('tabbar-item', active && 'active')}
                 aria-current={active ? 'page' : undefined}
+                style={{ position: 'relative' }}
               >
-                <Icon size={21} />
+                <span style={{ position: 'relative', display: 'inline-flex' }}>
+                  <Icon size={21} />
+                  {badge > 0 && <span className="tnav-bell-dot" style={{ top: -2, right: -4 }} aria-hidden="true" />}
+                </span>
                 <span>{area.label}</span>
               </Link>
             );

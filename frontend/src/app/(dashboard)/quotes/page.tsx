@@ -798,33 +798,32 @@ export default function QuotesPage() {
     });
 
   return (
-    <div style={{ maxWidth: '1480px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div className="calm-page">
       
       {/* ── Header ── */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: '1.25rem' }}>
+      <header className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.625rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-            <FileText className="text-accent" size={26} />
-            Quotations
-            <HelpIcon title="Quotations" content={{
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Quotes</h1>
+            <HelpIcon title="Quotes" content={{
               what: 'A quote is a priced proposal listing services, discounts, and taxes that you send to a lead or client for approval.',
               why: 'It locks in scope and pricing in writing before work begins, and becomes the basis for the invoice once the client accepts.',
               when: 'Create one whenever a lead or client asks for pricing — get it approved internally, email it, then convert it to an invoice on acceptance.',
             }} />
-          </h1>
+          </div>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-            Create, build, track approvals, and manage client-facing product and pricing estimates.
+            Create proposals, track approvals, and convert accepted quotes to invoices.
           </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="calm-head-actions">
           <HowToUseGuide moduleKey="quotes" title="How Quotes Work" content={QUOTES_HOWTO} />
           {canCreate && (
-            <Link href="/quotes/create" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--accent)' }}>
-              <Plus size={16} /> Create Quote
+            <Link href="/quotes/create" className="btn btn-primary">
+              <Plus size={16} strokeWidth={2.5} /> New quote
             </Link>
           )}
         </div>
-      </div>
+      </header>
 
       {/* ── KPI Row (Grid of 7 Columns) ── */}
       {isError ? (
@@ -937,56 +936,45 @@ export default function QuotesPage() {
       )}
 
       {/* ── Filter & Search Bar ── */}
-      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', background: 'var(--surface)', padding: '0.875rem 1.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
-        {/* Search Box */}
-        <div style={{ position: 'relative', flex: 1, minWidth: '280px', maxWidth: '420px' }}>
-          <Search size={16} style={{ position: 'absolute', left: '0.875rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+      <div className="calm-toolbar">
+        <div className="calm-search" style={{ width: 300 }}>
+          <Search size={15} className="calm-search-icon" />
           <input
             type="text"
-            placeholder="Search by quote #, client, or title..."
+            placeholder="Find a quote, client, or title"
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
-            className="form-input"
-            style={{ paddingLeft: '2.5rem', width: '100%', height: '40px', background: 'var(--background)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)' }}
+            className="calm-search-input"
           />
         </div>
 
-        {/* Filters Selectors */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-          {/* Status filter */}
+        <div className="calm-toolbar-right">
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
             className="form-input"
-            style={{ width: '150px', height: '40px', background: 'var(--background)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '0 0.75rem' }}
+            style={{ width: '155px', height: '38px', borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
           >
             {STATUS_FILTERS.map((f) => (
               <option key={f.value} value={f.value}>{f.label}</option>
             ))}
           </select>
 
-          {/* Time Filter */}
           <select
             value={timeFilter}
             onChange={(e) => { setTimeFilter(e.target.value); setPage(1); }}
             className="form-input"
-            style={{ width: '150px', height: '40px', background: 'var(--background)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '0 0.75rem' }}
+            style={{ width: '155px', height: '38px', borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
           >
             {TIME_FILTERS.map((tf) => (
               <option key={tf.value} value={tf.value}>{tf.label}</option>
             ))}
           </select>
 
-          {/* Filters toggle */}
-          <button className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', height: '40px', border: '1px solid var(--border)', background: 'var(--surface-elevated)' }}>
-            <Filter size={14} /> Filters
-          </button>
-
-          {/* Reset Filters */}
           <button 
             onClick={handleResetFilters}
-            className="btn btn-ghost" 
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', padding: 0 }}
+            className="btn home-btn-ghost btn-icon" 
+            style={{ width: '38px', height: '38px', padding: 0 }}
             title="Reset Filters"
           >
             <RotateCcw size={16} />

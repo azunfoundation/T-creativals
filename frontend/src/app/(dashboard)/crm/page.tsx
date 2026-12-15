@@ -599,10 +599,67 @@ export default function LeadsPage() {
   ].filter(Boolean);
 
   return (
-    <div style={{ maxWidth: '100%', margin: '0 auto' }}>
+    <div style={{ maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+
+      {/* ── Action Header ── */}
+      <header className="calm-head">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Leads</h1>
+            <HelpIcon title="CRM Pipeline" content={{
+              what: 'One board for every potential client (lead) — each column is a stage of the sales process, from first contact to Won or Lost.',
+              why: 'It shows the whole team which deals are moving, which are stuck, and who owns each one.',
+              when: 'Add a lead the moment a company shows interest; drag its card to the next stage after every real step forward.',
+              steps: ['Click "Add lead" to record a new company.', 'Drag the card between stage columns as the deal progresses.', 'Open a card to log calls, notes, and follow-ups, or to convert it to a quote.'],
+            }} />
+          </div>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
+            Manage client acquisitions, track deals, and convert prospects.
+          </p>
+        </div>
+
+        <div className="calm-head-actions">
+          <HowToUseGuide moduleKey="crm" title="How the CRM Works" content={CRM_HOWTO} />
+
+          <Link
+            href="/settings/crm"
+            className="btn home-btn-ghost btn-sm"
+            title="Manage pipeline stages and lead sources"
+          >
+            <Tag size={14} /> Stages
+          </Link>
+
+          <div className="seg" aria-label="View mode">
+            <button
+              type="button"
+              onClick={() => setViewMode('kanban')}
+              className={`seg-item${viewMode === 'kanban' ? ' active' : ''}`}
+              title="Kanban view"
+              style={{ padding: '0.375rem 0.75rem' }}
+            >
+              <LayoutGrid size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`seg-item${viewMode === 'list' ? ' active' : ''}`}
+              title="List view"
+              style={{ padding: '0.375rem 0.75rem' }}
+            >
+              <List size={15} />
+            </button>
+          </div>
+
+          {canCreate && (
+            <button onClick={() => openCreateModal()} className="btn btn-primary">
+              <Plus size={16} strokeWidth={2.5} /> Add lead
+            </button>
+          )}
+        </div>
+      </header>
 
       {/* ── KPI Panels ── */}
-      <div className="kpi-grid kpi-grid-6" style={{ marginBottom: '1.5rem', gap: '0.75rem' }}>
+      <div className="kpi-grid kpi-grid-6" style={{ gap: '0.75rem' }}>
         <StatCard
           icon={UserPlus} iconBg="var(--info-subtle)" iconColor="var(--info)"
           label="New Leads" value={newCount} trend={newTrend}
@@ -635,89 +692,20 @@ export default function LeadsPage() {
         />
       </div>
 
-      {/* ── Action Header ── */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            CRM Pipeline
-            <HelpIcon title="CRM Pipeline" content={{
-              what: 'One board for every potential client (lead) — each column is a stage of the sales process, from first contact to Won or Lost.',
-              why: 'It shows the whole team which deals are moving, which are stuck, and who owns each one.',
-              when: 'Add a lead the moment a company shows interest; drag its card to the next stage after every real step forward.',
-              steps: ['Click "Add Lead" to record a new company.', 'Drag the card between stage columns as the deal progresses.', 'Open a card to log calls, notes, and follow-ups, or to convert it to a quote.'],
-            }} />
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '2px' }}>
-            Manage client acquisitions, track deals, and convert prospects.
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <HowToUseGuide moduleKey="crm" title="How the CRM Works" content={CRM_HOWTO} />
-
-          <Link
-            href="/settings/crm"
-            className="btn btn-sm"
-            style={{ background: 'var(--accent-subtle)', color: 'var(--accent)', border: '1px solid transparent' }}
-            title="Manage pipeline stages and lead sources"
-          >
-            <Tag size={14} /> Manage Categories
-          </Link>
-
-          {/* View Toggle */}
-          <div style={{ background: 'var(--surface-elevated)', borderRadius: 'var(--radius-md)', padding: '3px', display: 'flex', gap: '2px', border: '1px solid var(--border)' }}>
-            <button
-              onClick={() => setViewMode('kanban')}
-              title="Kanban view"
-              style={{
-                width: 32, height: 28,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                borderRadius: 'var(--radius-sm)', cursor: 'pointer',
-                background: viewMode === 'kanban' ? 'var(--surface)' : 'transparent',
-                color: viewMode === 'kanban' ? 'var(--accent)' : 'var(--text-secondary)',
-                border: viewMode === 'kanban' ? '1px solid var(--border)' : '1px solid transparent',
-              }}
-            >
-              <LayoutGrid size={15} />
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              title="List view"
-              style={{
-                width: 32, height: 28,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                borderRadius: 'var(--radius-sm)', cursor: 'pointer',
-                background: viewMode === 'list' ? 'var(--surface)' : 'transparent',
-                color: viewMode === 'list' ? 'var(--accent)' : 'var(--text-secondary)',
-                border: viewMode === 'list' ? '1px solid var(--border)' : '1px solid transparent',
-              }}
-            >
-              <List size={15} />
-            </button>
-          </div>
-
-          {canCreate && (
-            <button onClick={() => openCreateModal()} className="btn btn-primary">
-              <Plus size={16} /> Add Lead
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* ── Filters Bar ── */}
-      <div className="card-elevated" style={{ padding: '0.875rem 1rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', marginBottom: '1.25rem' }}>
+      <div className="card" style={{ padding: '0.875rem 1rem' }}>
         <div style={{ display: 'flex', gap: '0.625rem', flexWrap: 'wrap', alignItems: 'center' }}>
 
           {/* Search Input */}
-          <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
-            <Search size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+          <div className="calm-search" style={{ flex: 1, minWidth: '220px', width: 'auto' }}>
+            <Search size={15} className="calm-search-icon" />
             <input
               type="text"
-              placeholder="Search company, contact name, email..."
+              placeholder="Find a company, contact, or email"
               value={searchQuery ?? ''}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="form-input"
-              style={{ paddingLeft: '2.25rem', height: '38px', fontSize: '0.875rem' }}
+              className="calm-search-input"
+              style={{ background: 'var(--surface-elevated)' }}
             />
           </div>
 

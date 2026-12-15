@@ -440,104 +440,90 @@ export default function PayrollDashboard() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '1.5rem' }}>
+    <div className="calm-page" style={{ height: '100%' }}>
 
       {/* ── Top Header ── */}
-      <div className="flex justify-between items-center flex-wrap gap-4">
+      <header className="calm-head">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold">Payroll Management</h1>
-            <HelpIcon title="Payroll Management" content={{
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Payroll</h1>
+            <HelpIcon title="Payroll" content={{
               what: 'Generates monthly payroll runs from each employee\'s salary setup, approved timesheet hours, and approved bonuses, then routes the run for a single, separate sign-off.',
               why: 'Preparing and approving payroll are kept separate so no one person can both build and sign off on their own numbers.',
             }} />
           </div>
-          <p className="text-secondary text-sm">
-            Generate monthly runs, track resource allocations, verify base & bonus details, and process payouts.
+          <p className="text-secondary text-sm" style={{ marginTop: '0.25rem' }}>
+            Generate monthly runs, verify salary setups, and process payouts.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="calm-head-actions">
           <HowToUseGuide moduleKey="payroll" title="How Payroll Works" content={PAYROLL_HOWTO} />
           {mainView === 'runs' && canManagePayroll && (
             <button onClick={() => setShowGenerateModal(true)} className="btn btn-primary">
-              <Plus size={16} /> Generate Payroll Run
+              <Plus size={16} strokeWidth={2.5} /> Generate run
             </button>
           )}
           {mainView === 'salary' && canManagePayroll && (
             <button onClick={() => openCompensationModal()} className="btn btn-primary">
-              <Plus size={16} /> Set Compensation
+              <Plus size={16} strokeWidth={2.5} /> Set compensation
             </button>
           )}
           {mainView === 'bonuses' && canManagePayroll && (
             <button onClick={() => setShowBonusModal(true)} className="btn btn-primary">
-              <Plus size={16} /> Add Bonus
+              <Plus size={16} strokeWidth={2.5} /> Add bonus
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       {/* ── View Switcher ── */}
-      <div className="border-b" style={{ display: 'flex', gap: '1.5rem' }}>
-        {([
-          ['runs', 'Payroll Runs', Banknote],
-          ['salary', 'Salary Setup', Settings],
-          ['bonuses', 'Bonuses', Award],
-        ] as const).map(([key, label, Icon]) => (
-          <button
-            key={key}
-            onClick={() => setMainView(key)}
-            style={{
-              padding: '0.5rem 0',
-              borderBottom: mainView === key ? '2px solid var(--accent)' : '2px solid transparent',
-              color: mainView === key ? 'var(--accent)' : 'var(--text-secondary)',
-              fontWeight: mainView === key ? 600 : 500,
-              fontSize: '0.875rem',
-              display: 'flex', alignItems: 'center', gap: '0.375rem',
-            }}
-          >
-            <Icon size={14} /> {label}
-          </button>
-        ))}
+      <div className="calm-toolbar">
+        <div className="seg" role="tablist">
+          {([
+            ['runs', 'Payroll runs', Banknote],
+            ['salary', 'Salary setup', Settings],
+            ['bonuses', 'Bonuses', Award],
+          ] as const).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={mainView === key}
+              className={`seg-item${mainView === key ? ' active' : ''}`}
+              onClick={() => setMainView(key)}
+            >
+              <Icon size={14} /> {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* ── Metrics Grid (Runs view only) ── */}
       {mainView === 'runs' && (
-        <div className="kpi-grid kpi-grid-3">
-          <div className="kpi-card">
-            <div className="flex justify-between items-start">
-              <span className="kpi-label">Total Approved (YTD)</span>
-              <div style={{ background: 'var(--success-subtle)', padding: '6px', borderRadius: 'var(--radius-sm)' }}>
-                <CheckCircle size={16} className="text-success" />
-              </div>
-            </div>
-            <span className="kpi-value">{formatCurrency(metrics.disbursed)}</span>
-            <div className="flex items-center gap-1 text-xs text-success font-medium">
-              <TrendingUp size={12} />
-              <span>Signed off</span>
+        <div className="sumrow">
+          <div className="card sum-card">
+            <span className="home-ic tone-success"><CheckCircle size={19} /></span>
+            <div>
+              <div className="sum-card-num">{formatCurrency(metrics.disbursed)}</div>
+              <div className="sum-card-lbl">Approved YTD</div>
             </div>
           </div>
 
-          <div className="kpi-card">
-            <div className="flex justify-between items-start">
-              <span className="kpi-label">Pending Approval</span>
-              <div style={{ background: 'var(--warning-subtle)', padding: '6px', borderRadius: 'var(--radius-sm)' }}>
-                <Clock size={16} className="text-warning" />
-              </div>
+          <div className="card sum-card">
+            <span className="home-ic tone-warning"><Clock size={19} /></span>
+            <div>
+              <div className="sum-card-num">{formatCurrency(metrics.pending)}</div>
+              <div className="sum-card-lbl">Pending approval</div>
             </div>
-            <span className="kpi-value">{formatCurrency(metrics.pending)}</span>
-            <div className="text-xs text-secondary">Draft runs awaiting sign-off</div>
           </div>
 
-          <div className="kpi-card">
-            <div className="flex justify-between items-start">
-              <span className="kpi-label">Active Compensations</span>
-              <div style={{ background: 'var(--accent-subtle)', padding: '6px', borderRadius: 'var(--radius-sm)' }}>
-                <Users size={16} className="text-accent" />
-              </div>
+          <div className="card sum-card">
+            <span className="home-ic tone-accent"><Users size={19} /></span>
+            <div>
+              <div className="sum-card-num">{metrics.activeCompensations}</div>
+              <div className="sum-card-lbl">Active compensations</div>
             </div>
-            <span className="kpi-value">{metrics.activeCompensations}</span>
-            <div className="text-xs text-secondary">Employees with active contracts</div>
           </div>
         </div>
       )}

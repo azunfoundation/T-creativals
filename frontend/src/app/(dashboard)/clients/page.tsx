@@ -169,84 +169,75 @@ export default function ClientsPage() {
   };
 
   return (
-    <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div className="calm-page">
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+      <header className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Building2 className="text-accent" size={24} />
-            Client Registry
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Clients</h1>
             <HelpIcon title="Clients" content={{
               what: 'The list of companies and people you do work for. Each row is one client account; click it to open their full page.',
               why: 'Projects, invoices, and quotes are linked to a client, so keeping this list accurate keeps billing and reporting accurate too.',
               when: 'Add a client here before creating their first project or invoice.',
             }} />
-          </h1>
+          </div>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-            Manage your client accounts, view project statistics, and track billing history.
+            Manage client accounts, project health, and billing history.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+        <div className="calm-head-actions">
           <HowToUseGuide moduleKey="clients" title="How Clients Work" content={CLIENTS_HOWTO} />
           {canCreate && (
             <button
               onClick={() => setShowInviteModal(true)}
               className="btn btn-primary"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
             >
-              <Plus size={16} /> Add Client
+              <Plus size={16} strokeWidth={2.5} /> Add client
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       {isError && (
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem',
-          background: 'var(--danger-subtle)', border: '1px solid var(--danger)', color: 'var(--danger)',
-          borderRadius: 'var(--radius-md)', padding: '0.75rem 1rem', fontSize: '0.8125rem', flexShrink: 0
-        }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <AlertCircle size={16} />
-            Couldn't load the client directory. Check your connection and try again.
-          </span>
-          <button onClick={() => refetch()} className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.25rem 0.75rem' }}>Retry</button>
+        <div className="home-error" role="alert">
+          <span><AlertCircle size={16} /> Couldn&apos;t load the client directory. Check your connection and try again.</span>
+          <button onClick={() => refetch()} className="btn btn-secondary btn-sm">Retry</button>
         </div>
       )}
 
-      {/* Stats Cards */}
-      <div className={canViewFinancials ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" : "grid grid-cols-1 gap-4"}>
-        <div className="kpi-card">
-          <span className="kpi-label">Total Clients</span>
-          <span className="kpi-value">{summary.total_clients}</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', marginTop: '0.25rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-            <Users size={12} /> {summary.total_active} with running projects
+      {/* Summary Cards */}
+      <div className={canViewFinancials ? 'sumrow sumrow-4' : 'sumrow'}>
+        <div className="card sum-card">
+          <span className="home-ic tone-accent"><Users size={19} /></span>
+          <div>
+            <div className="sum-card-num">{summary.total_clients}</div>
+            <div className="sum-card-lbl">Clients · {summary.total_active} active</div>
           </div>
         </div>
 
         {canViewFinancials && (
           <>
-            <div className="kpi-card">
-              <span className="kpi-label">Total Billed <HelpIcon text="Lifetime total of every invoice issued to any client, converted to INR." size={11} /></span>
-              <span className="kpi-value">{formatCurrency(summary.total_billed)}</span>
-              <div style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                All-time, all clients
+            <div className="card sum-card">
+              <span className="home-ic tone-info"><Building2 size={19} /></span>
+              <div>
+                <div className="sum-card-num">{formatCurrency(summary.total_billed)}</div>
+                <div className="sum-card-lbl">Total billed</div>
               </div>
             </div>
 
-            <div className="kpi-card">
-              <span className="kpi-label">Collected Amount</span>
-              <span className="kpi-value text-success">{formatCurrency(summary.total_collected)}</span>
-              <div style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                Collection Rate: <span className="text-success font-bold">{summary.total_billed > 0 ? Math.round((summary.total_collected / summary.total_billed) * 100) : 0}%</span>
+            <div className="card sum-card">
+              <span className="home-ic tone-success"><Users size={19} /></span>
+              <div>
+                <div className="sum-card-num">{formatCurrency(summary.total_collected)}</div>
+                <div className="sum-card-lbl">Collected · {summary.total_billed > 0 ? Math.round((summary.total_collected / summary.total_billed) * 100) : 0}%</div>
               </div>
             </div>
 
-            <div className="kpi-card">
-              <span className="kpi-label">Outstanding Balance</span>
-              <span className="kpi-value text-warning">{formatCurrency(summary.total_outstanding)}</span>
-              <div style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                Unpaid across all clients
+            <div className="card sum-card">
+              <span className="home-ic tone-warning"><AlertCircle size={19} /></span>
+              <div>
+                <div className="sum-card-num">{formatCurrency(summary.total_outstanding)}</div>
+                <div className="sum-card-lbl">Outstanding</div>
               </div>
             </div>
           </>
@@ -254,18 +245,18 @@ export default function ClientsPage() {
       </div>
 
       {/* Filter Bar */}
-      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', flex: 1, maxWidth: '400px', minWidth: '220px' }}>
-          <Search size={16} aria-hidden="true" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+      <div className="calm-toolbar">
+        <div className="calm-search" style={{ width: 320 }}>
+          <Search size={15} className="calm-search-icon" aria-hidden="true" />
           <input
             type="search"
             aria-label="Search clients"
-            placeholder="Search by company, name, or email..."
+            placeholder="Find a client by company, name, or email"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Escape') setSearchQuery(''); }}
-            className="form-input"
-            style={{ paddingLeft: '2.25rem', paddingRight: searchQuery ? '2.25rem' : undefined, width: '100%' }}
+            className="calm-search-input"
+            style={{ paddingRight: searchQuery ? '2.25rem' : undefined }}
           />
           {searchQuery && (
             <button
@@ -273,7 +264,7 @@ export default function ClientsPage() {
               onClick={() => setSearchQuery('')}
               aria-label="Clear search"
               title="Clear search"
-              style={{ position: 'absolute', right: '0.5rem', top: '50%', transform: 'translateY(-50%)', display: 'flex', padding: 4, color: 'var(--text-muted)' }}
+              style={{ position: 'absolute', right: '0.625rem', top: '50%', transform: 'translateY(-50%)', display: 'flex', padding: 4, color: 'var(--text-muted)' }}
             >
               <X size={14} />
             </button>

@@ -403,229 +403,43 @@ export default function ProjectsPage() {
   const avgBudgetVal = totalProjectsCount > 0 ? (totalBudgetVal / totalProjectsCount) : 0;
 
   return (
-    <div style={{ maxWidth: '100%', margin: '0 auto' }}>
-      
-      {/* ── Metrics Row ── */}
-      <div className={canViewFinancials ? "kpi-grid kpi-grid-4" : "kpi-grid kpi-grid-3"} style={{ marginBottom: '1.5rem', gap: '0.75rem' }}>
-        {/* KPI 1: TOTAL PROJECTS */}
-        <div className="kpi-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', height: '100%', position: 'relative' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-              <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: 'var(--accent-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Briefcase size={18} style={{ color: 'var(--accent)' }} />
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>Total projects</span>
-                <span className="kpi-value" style={{ marginTop: '0.25rem' }}>{totalProjectsCount}</span>
-                <span style={{ color: 'var(--text-secondary)' }}>All Projects</span>
-              </div>
-            </div>
-            <div style={{ marginLeft: 'auto' }}>
-              <svg width="100" height="40" viewBox="0 0 100 40" style={{ overflow: 'visible' }}>
-                <defs>
-                  <linearGradient id="sparkline-purple" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#7c3aed" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M 0 30 Q 15 25, 30 35 T 60 15 T 80 10 T 100 18"
-                  fill="none"
-                  stroke="#7c3aed"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M 0 30 Q 15 25, 30 35 T 60 15 T 80 10 T 100 18 L 100 40 L 0 40 Z"
-                  fill="url(#sparkline-purple)"
-                />
-              </svg>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-secondary)' }}>
-            <span style={{ color: 'var(--success)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '2px' }}>
-              <ArrowRight size={12} style={{ transform: 'rotate(-45deg)' }} /> 12.5%
-            </span>
-            <span>from last month</span>
-          </div>
-        </div>
-
-        {/* KPI 2: ACTIVE PROJECTS */}
-        <div className="kpi-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', height: '100%', position: 'relative' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-              <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: 'var(--accent-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Rocket size={18} style={{ color: 'var(--accent)' }} />
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>Active projects</span>
-                <span className="kpi-value" style={{ marginTop: '0.25rem', color: 'var(--accent)' }}>{activeCount}</span>
-                <span style={{ color: 'var(--text-secondary)' }}>Ongoing</span>
-              </div>
-            </div>
-            <div style={{ marginLeft: 'auto' }}>
-              <svg width="100" height="40" viewBox="0 0 100 40" style={{ overflow: 'visible' }}>
-                <path
-                  d="M 0 30 L 100 30"
-                  fill="none"
-                  stroke="#7c3aed"
-                  strokeWidth="2"
-                  strokeDasharray="4 2"
-                  strokeLinecap="round"
-                />
-                <circle cx="10" cy="30" r="3" fill="#7c3aed" />
-                <circle cx="50" cy="30" r="3" fill="#7c3aed" />
-                <circle cx="90" cy="30" r="3" fill="#7c3aed" />
-              </svg>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-secondary)' }}>
-            <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
-              — 0%
-            </span>
-            <span>from last month</span>
-          </div>
-        </div>
-
-        {/* KPI 3: COMPLETED PROJECTS */}
-        <div className="kpi-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', height: '100%', position: 'relative' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-              <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: 'var(--success-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Check size={18} style={{ color: 'var(--success)' }} />
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>Completed projects</span>
-                <span className="kpi-value" style={{ marginTop: '0.25rem', color: 'var(--success)' }}>{completedCount}</span>
-                <span style={{ color: 'var(--text-secondary)' }}>Delivered</span>
-              </div>
-            </div>
-            <div style={{ marginLeft: 'auto' }}>
-              <svg width="100" height="40" viewBox="0 0 100 40" style={{ overflow: 'visible' }}>
-                <path
-                  d="M 0 30 L 100 30"
-                  fill="none"
-                  stroke="#10b981"
-                  strokeWidth="2"
-                  strokeDasharray="4 2"
-                  strokeLinecap="round"
-                />
-                <circle cx="10" cy="30" r="3" fill="#10b981" />
-                <circle cx="50" cy="30" r="3" fill="#10b981" />
-                <circle cx="90" cy="30" r="3" fill="#10b981" />
-              </svg>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-secondary)' }}>
-            <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
-              — 0%
-            </span>
-            <span>from last month</span>
-          </div>
-        </div>
-
-        {/* KPI 4: TOTAL BUDGET */}
-        {canViewFinancials && (
-        <div className="kpi-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', height: '100%', position: 'relative' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-              <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: 'var(--warning-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <span style={{ fontWeight: 700, color: 'var(--warning)' }}>₹</span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>Total budget</span>
-                <span className="kpi-value" style={{ marginTop: '0.25rem' }}>{formatCurrency(totalBudgetVal)}</span>
-                <span style={{ color: 'var(--text-secondary)' }}>Portfolio Value</span>
-              </div>
-            </div>
-            <div style={{ marginLeft: 'auto' }}>
-              <svg width="100" height="40" viewBox="0 0 100 40" style={{ overflow: 'visible' }}>
-                <defs>
-                  <linearGradient id="sparkline-orange" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M 0 35 Q 20 30, 40 10 T 80 20 T 100 8"
-                  fill="none"
-                  stroke="#f59e0b"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M 0 35 Q 20 30, 40 10 T 80 20 T 100 8 L 100 40 L 0 40 Z"
-                  fill="url(#sparkline-orange)"
-                />
-              </svg>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-            <span style={{ color: 'var(--success)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '2px' }}>
-              <ArrowRight size={12} style={{ transform: 'rotate(-45deg)' }} /> 8.3%
-            </span>
-            <span>from last month</span>
-          </div>
-        </div>
-        )}
-      </div>
+    <div className="calm-page" style={{ maxWidth: '100%' }}>
 
       {/* ── Action Header ── */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
+      <header className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            Projects
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Projects</h1>
             <HelpIcon title="Projects" content={{
               what: 'A Project tracks one client engagement — its team, budget, milestones, and tasks.',
               why: 'It gives everyone one place to see what work is happening, for whom, and how it is progressing against budget and deadline.',
               when: 'Create a project once a client engagement is confirmed (usually after an invoice is approved).',
             }} />
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '2px' }}>
-            Monitor agency contracts, visual delivery streams, and production capacity.
+          </div>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
+            Track client work, delivery timelines, and team capacity.
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+        <div className="calm-head-actions">
           <HowToUseGuide moduleKey="projects" title="How Projects Work" content={PROJECTS_HOWTO} />
 
-          {/* View Toggle */}
-          <div style={{ background: 'var(--surface-elevated)', borderRadius: 'var(--radius-md)', padding: '3px', display: 'flex', border: '1px solid var(--border)', gap: '4px' }}>
+          <div className="seg" aria-label="View mode">
             <button
+              type="button"
               onClick={() => setViewMode('table')}
-              className="btn btn-sm"
-              style={{
-                background: viewMode === 'table' ? 'var(--surface)' : 'transparent',
-                border: viewMode === 'table' ? '1px solid var(--accent)' : '1px solid transparent',
-                color: viewMode === 'table' ? 'var(--accent)' : 'var(--text-secondary)',
-                padding: '0.375rem 0.625rem',
-                borderRadius: 'var(--radius-sm)',
-                display: 'flex',
-                alignItems: 'center',
-                fontWeight: 500
-              }}
+              className={`seg-item${viewMode === 'table' ? ' active' : ''}`}
+              style={{ padding: '0.375rem 0.875rem' }}
             >
-              <List size={14} style={{ marginRight: '4px' }} />
-              Table View
+              <List size={14} /> List
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('board')}
-              className="btn btn-sm"
-              style={{
-                background: viewMode === 'board' ? 'var(--surface)' : 'transparent',
-                border: viewMode === 'board' ? '1px solid var(--accent)' : '1px solid transparent',
-                color: viewMode === 'board' ? 'var(--accent)' : 'var(--text-secondary)',
-                padding: '0.375rem 0.625rem',
-                borderRadius: 'var(--radius-sm)',
-                display: 'flex',
-                alignItems: 'center',
-                fontWeight: 500
-              }}
+              className={`seg-item${viewMode === 'board' ? ' active' : ''}`}
+              style={{ padding: '0.375rem 0.875rem' }}
             >
-              <LayoutGrid size={14} style={{ marginRight: '4px' }} />
-              Board View
+              <LayoutGrid size={14} /> Board
             </button>
           </div>
 
@@ -633,58 +447,108 @@ export default function ProjectsPage() {
             <button
               onClick={() => setShowDrawer(true)}
               className="btn btn-primary"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}
             >
-              <Plus size={16} /> New Project
+              <Plus size={16} strokeWidth={2.5} /> New project
             </button>
           )}
         </div>
+      </header>
+
+      {/* ── Summary Cards ── */}
+      <div className={canViewFinancials ? 'sumrow sumrow-4' : 'sumrow'}>
+        <div className="card sum-card">
+          <span className="home-ic tone-accent"><Briefcase size={19} /></span>
+          <div>
+            <div className="sum-card-num">{totalProjectsCount}</div>
+            <div className="sum-card-lbl">Total projects</div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className={`card sum-card is-clickable${statusFilter === 'in_progress' ? ' is-active' : ''}`}
+          onClick={() => setStatusFilter((prev) => (prev === 'in_progress' ? '' : 'in_progress'))}
+        >
+          <span className="home-ic tone-info"><Rocket size={19} /></span>
+          <div>
+            <div className="sum-card-num">{activeCount}</div>
+            <div className="sum-card-lbl">Active · {Math.max(0, activeCount - overdueProjectsCount)} on track</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className={`card sum-card is-clickable${statusFilter === 'completed' ? ' is-active' : ''}`}
+          onClick={() => setStatusFilter((prev) => (prev === 'completed' ? '' : 'completed'))}
+        >
+          <span className="home-ic tone-success"><Check size={19} /></span>
+          <div>
+            <div className="sum-card-num">{completedCount}</div>
+            <div className="sum-card-lbl">Completed</div>
+          </div>
+        </button>
+
+        {canViewFinancials && (
+          <div className="card sum-card">
+            <span className="home-ic tone-warning"><DollarSign size={19} /></span>
+            <div>
+              <div className="sum-card-num">{formatCurrency(totalBudgetVal)}</div>
+              <div className="sum-card-lbl">Portfolio budget</div>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* ── Filters Panel ── */}
-      <div className="card-elevated" style={{ padding: '1rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', marginBottom: '1.25rem' }}>
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-          {/* Search Input */}
-          <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
-            <Search size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+      {/* ── Toolbar ── */}
+      <div className="calm-toolbar">
+        <div className="seg" role="tablist" aria-label="Filter projects by status">
+          <button
+            type="button"
+            className={`seg-item${statusFilter === '' ? ' active' : ''}`}
+            onClick={() => setStatusFilter('')}
+          >
+            All <span className="seg-count">{totalProjectsCount}</span>
+          </button>
+          {Object.entries(STATUS_CONFIG).map(([key, config]) => {
+            const count = projectsData.filter((p) => p.status === key).length;
+            if (count === 0 && statusFilter !== key) return null;
+            return (
+              <button
+                key={key}
+                type="button"
+                className={`seg-item${statusFilter === key ? ' active' : ''}`}
+                onClick={() => setStatusFilter(key)}
+              >
+                {config.label} <span className="seg-count">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="calm-toolbar-right">
+          <div className="calm-search">
+            <Search size={15} className="calm-search-icon" />
             <input
               type="text"
-              placeholder="Search projects, client, manager..."
+              placeholder="Find a project, client, or manager"
               value={searchQuery ?? ''}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="form-input"
-              style={{ paddingLeft: '2.25rem', paddingRight: '2.25rem', height: '38px', fontSize: '0.875rem' }}
+              className="calm-search-input"
             />
-            <Filter size={15} style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           </div>
 
-          {/* Status Filter */}
-          <select
-            value={statusFilter ?? ''}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="form-input"
-            style={{ width: '140px', height: '38px', padding: '0 0.5rem', fontSize: '0.8125rem' }}
-          >
-            <option value="">All Statuses</option>
-            {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-              <option key={key} value={key}>{config.label}</option>
-            ))}
-          </select>
-
-          {/* Manager Filter */}
           <select
             value={managerFilter ?? ''}
             onChange={(e) => setManagerFilter(e.target.value)}
             className="form-input"
-            style={{ width: '160px', height: '38px', padding: '0 0.5rem', fontSize: '0.8125rem' }}
+            style={{ width: '165px', height: '38px', borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
           >
-            <option value="">All Managers</option>
+            <option value="">All managers</option>
             {users.map((u) => (
               <option key={u.id} value={u.id}>{u.name}</option>
             ))}
           </select>
 
-          {/* Clear button */}
           {(searchQuery || statusFilter || managerFilter) && (
             <button
               onClick={() => {

@@ -577,32 +577,32 @@ export default function ExpensesDashboard() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '1.5rem' }}>
+    <div className="calm-page" style={{ height: '100%' }}>
       
       {/* ── Top Header ── */}
-      <div className="flex justify-between items-center flex-wrap gap-4">
+      <header className="calm-head">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            Expense Management
-            <HelpIcon title="Expense Management" content={{
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Expenses</h1>
+            <HelpIcon title="Expenses" content={{
               what: 'Log business expenses, route them for approval, and track reimbursements — plus a shared vendor directory.',
               why: 'Expenses linked to a project are billable/capitalized cost against that project; expenses with no project are general overhead reviewed by Finance.',
               when: 'Log an expense as soon as you incur it, attach the receipt, then Submit it so the right approver (the project\'s PM, or Finance) can act on it.',
             }} />
-          </h1>
-          <p className="text-secondary text-sm">
-            Track expenses, manage corporate vendors, process project capitalization, and approve team reimbursements.
+          </div>
+          <p className="text-secondary text-sm" style={{ marginTop: '0.25rem' }}>
+            Track spend, manage vendors, and approve team reimbursements.
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="calm-head-actions">
           <HowToUseGuide moduleKey="expenses" title="How Expense Management Works" content={EXPENSES_HOWTO} />
 
           <button
             onClick={() => setShowVendorModal(true)}
-            className="btn btn-secondary"
+            className="btn home-btn-ghost"
           >
-            <Building2 size={16} /> Manage Vendors
+            <Building2 size={15} /> Vendors
           </button>
 
           {canCreate && (
@@ -610,82 +610,94 @@ export default function ExpensesDashboard() {
               onClick={handleLogExpenseClick}
               className="btn btn-primary"
             >
-              <Plus size={16} /> Log Expense
+              <Plus size={16} strokeWidth={2.5} /> Log expense
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       {loadError && (
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: '0.5rem',
-          background: 'var(--danger-subtle)', border: '1px solid var(--danger)', color: 'var(--danger)',
-          borderRadius: 'var(--radius-md)', padding: '0.75rem 1rem', fontSize: '0.8125rem', flexShrink: 0
-        }}>
-          <AlertCircle size={16} />
-          Couldn't load expense data. Check your connection and refresh the page.
+        <div className="home-error" role="alert">
+          <span><AlertCircle size={16} /> Couldn&apos;t load expense data. Check your connection and refresh the page.</span>
         </div>
       )}
 
-      {/* ── Metrics Grid ── */}
-      <div className="kpi-grid kpi-grid-4">
-        <div className="kpi-card">
-          <span className="kpi-label">Total Expenses</span>
-          <span className="kpi-value">{formatCurrency(metrics.total)}</span>
-          <div className="text-xs text-secondary mt-1">Snapshot value in INR</div>
+      {/* ── Summary Cards ── */}
+      <div className="sumrow sumrow-4">
+        <div className="card sum-card">
+          <span className="home-ic tone-accent"><CreditCard size={19} /></span>
+          <div>
+            <div className="sum-card-num">{formatCurrency(metrics.total)}</div>
+            <div className="sum-card-lbl">Total expenses</div>
+          </div>
         </div>
 
-        <div className="kpi-card">
-          <span className="kpi-label">Billable to Clients</span>
-          <span className="kpi-value">{formatCurrency(metrics.billable)}</span>
-          <div className="text-xs text-secondary mt-1">Capitalized/Billable logs</div>
+        <div className="card sum-card">
+          <span className="home-ic tone-info"><Layers size={19} /></span>
+          <div>
+            <div className="sum-card-num">{formatCurrency(metrics.billable)}</div>
+            <div className="sum-card-lbl">Billable to clients</div>
+          </div>
         </div>
 
-        <div className="kpi-card">
-          <span className="kpi-label">Reimbursed</span>
-          <span className="kpi-value text-success">{formatCurrency(metrics.reimbursed)}</span>
-          <div className="text-xs text-secondary mt-1">Paid out to employees</div>
+        <div className="card sum-card">
+          <span className="home-ic tone-success"><CheckCircle2 size={19} /></span>
+          <div>
+            <div className="sum-card-num">{formatCurrency(metrics.reimbursed)}</div>
+            <div className="sum-card-lbl">Reimbursed</div>
+          </div>
         </div>
 
-        <div className="kpi-card">
-          <span className="kpi-label">Awaiting Approval</span>
-          <span className="kpi-value text-warning">{formatCurrency(metrics.pending)}</span>
-          <div className="text-xs text-secondary mt-1">Submitted in inbox</div>
-        </div>
+        <button
+          type="button"
+          className={`card sum-card is-clickable${filterStatus === 'submitted' ? ' is-active' : ''}`}
+          onClick={() => setFilterStatus((prev) => (prev === 'submitted' ? '' : 'submitted'))}
+        >
+          <span className="home-ic tone-warning"><AlertCircle size={19} /></span>
+          <div>
+            <div className="sum-card-num">{formatCurrency(metrics.pending)}</div>
+            <div className="sum-card-lbl">Awaiting approval</div>
+          </div>
+        </button>
       </div>
 
-      {/* ── Main Desk Navigation Tabs ── */}
-      <div className="flex border-b" style={{ gap: '1.5rem' }}>
-        <button
-          onClick={() => setActiveTab('list')}
-          style={{
-            padding: '0.625rem 0',
-            borderBottom: activeTab === 'list' ? '2px solid var(--accent)' : '2px solid transparent',
-            color: activeTab === 'list' ? 'var(--text-primary)' : 'var(--text-secondary)',
-            fontWeight: activeTab === 'list' ? 600 : 500,
-            fontSize: '0.875rem'
-          }}
-          className="flex items-center gap-2"
-        >
-          <Layers size={15} />
-          Expense Registry ({filteredExpenses.length})
-        </button>
-        
-        {isApprover && (
+      {/* ── Segmented Tabs & Search ── */}
+      <div className="calm-toolbar">
+        <div className="seg" role="tablist">
           <button
-            onClick={() => setActiveTab('approvals')}
-            style={{
-              padding: '0.625rem 0',
-              borderBottom: activeTab === 'approvals' ? '2px solid var(--accent)' : '2px solid transparent',
-              color: activeTab === 'approvals' ? 'var(--text-primary)' : 'var(--text-secondary)',
-              fontWeight: activeTab === 'approvals' ? 600 : 500,
-              fontSize: '0.875rem'
-            }}
-            className="flex items-center gap-2"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'list'}
+            className={`seg-item${activeTab === 'list' ? ' active' : ''}`}
+            onClick={() => setActiveTab('list')}
           >
-            <CheckCircle2 size={15} />
-            Approvals Desk ({pendingApprovals.length})
+            All expenses <span className="seg-count">{filteredExpenses.length}</span>
           </button>
+          {isApprover && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'approvals'}
+              className={`seg-item${activeTab === 'approvals' ? ' active' : ''}`}
+              onClick={() => setActiveTab('approvals')}
+            >
+              Approvals <span className="seg-count">{pendingApprovals.length}</span>
+            </button>
+          )}
+        </div>
+        {activeTab === 'list' && (
+          <div className="calm-toolbar-right">
+            <div className="calm-search">
+              <Search size={15} className="calm-search-icon" />
+              <input
+                type="text"
+                placeholder="Find an expense or vendor"
+                value={searchQuery ?? ''}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="calm-search-input"
+              />
+            </div>
+          </div>
         )}
       </div>
 
@@ -698,55 +710,47 @@ export default function ExpensesDashboard() {
         {activeTab === 'list' && (
           <div className="flex flex-col gap-4">
             
-            {/* Filters panel */}
-            <div className="card-elevated" style={{ padding: '0.875rem 1.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-              <div style={{ position: 'relative', flex: 1, minWidth: '200px' }}>
-                <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                <input
-                  type="text"
-                  placeholder="Search expense title, number, vendor, submitter..."
-                  value={searchQuery ?? ''}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="form-input"
-                  style={{ paddingLeft: '2.25rem', height: '36px', fontSize: '0.8125rem' }}
-                />
+            {/* Filters row */}
+            <div style={{ display: 'flex', gap: '0.625rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <div className="seg" role="tablist" aria-label="Filter expenses by status">
+                {[
+                  { value: '', label: 'All' },
+                  { value: 'draft', label: 'Draft' },
+                  { value: 'submitted', label: 'Submitted' },
+                  { value: 'approved', label: 'Approved' },
+                  { value: 'reimbursed', label: 'Reimbursed' },
+                  { value: 'rejected', label: 'Rejected' },
+                ].map((s) => (
+                  <button
+                    key={s.value || 'all'}
+                    type="button"
+                    className={`seg-item${filterStatus === s.value ? ' active' : ''}`}
+                    onClick={() => setFilterStatus(s.value)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
               </div>
-
-              <Filter size={14} style={{ color: 'var(--text-muted)' }} />
 
               <select
                 value={filterCategory ?? ''}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="form-input"
-                style={{ width: '150px', height: '36px', padding: '0 0.5rem', fontSize: '0.75rem' }}
+                style={{ width: '165px', height: '38px', borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
               >
-                <option value="">All Categories</option>
+                <option value="">All categories</option>
                 {categories.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
 
               <select
-                value={filterStatus ?? ''}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="form-input"
-                style={{ width: '130px', height: '36px', padding: '0 0.5rem', fontSize: '0.75rem' }}
-              >
-                <option value="">All Statuses</option>
-                <option value="draft">Draft</option>
-                <option value="submitted">Submitted</option>
-                <option value="approved">Approved</option>
-                <option value="reimbursed">Reimbursed</option>
-                <option value="rejected">Rejected</option>
-              </select>
-
-              <select
                 value={filterProject ?? ''}
                 onChange={(e) => setFilterProject(e.target.value)}
                 className="form-input"
-                style={{ width: '160px', height: '36px', padding: '0 0.5rem', fontSize: '0.75rem' }}
+                style={{ width: '175px', height: '38px', borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
               >
-                <option value="">All Projects</option>
+                <option value="">All projects</option>
                 {projects.map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
@@ -760,9 +764,10 @@ export default function ExpensesDashboard() {
                     setFilterProject('');
                     setSearchQuery('');
                   }}
-                  style={{ color: 'var(--danger)', fontSize: '0.75rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}
+                  className="btn btn-ghost btn-sm"
+                  style={{ color: 'var(--danger)' }}
                 >
-                  <X size={12} /> Clear Filters
+                  <X size={13} /> Clear
                 </button>
               )}
             </div>

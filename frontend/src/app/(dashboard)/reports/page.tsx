@@ -135,12 +135,12 @@ export default function ReportsHub() {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', height: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+    <div className="calm-page" style={{ height: '100%' }}>
+      <header className="calm-head">
         <div>
-          <h1 className="text-2xl font-bold">Reports & Analytics Hub</h1>
-          <p className="text-secondary text-sm">
-            Access role-restricted intelligence modules, trend metrics, and spreadsheet exports.
+          <h1 className="calm-title">Reports</h1>
+          <p className="text-secondary text-sm" style={{ marginTop: '0.25rem' }}>
+            Financial intelligence, team utilisation, and spreadsheet exports.
           </p>
         </div>
         <HowToUseGuide
@@ -152,7 +152,7 @@ export default function ReportsHub() {
               {
                 heading: 'Access',
                 items: [
-                  'Each card is locked (🔒) if your role doesn\'t have the permission that report requires — this matches exactly what the server will allow, not just what\'s shown here.',
+                  'Each card is locked if your role doesn\'t have the permission that report requires — this matches exactly what the server will allow, not just what\'s shown here.',
                   'Project Managers get special access to Project Profitability and Team Utilisation, scoped to their own projects/team only.',
                 ],
               },
@@ -166,9 +166,9 @@ export default function ReportsHub() {
             ],
           }}
         />
-      </div>
+      </header>
 
-      <div className="kpi-grid kpi-grid-3" style={{ paddingTop: '1rem' }}>
+      <div className="kpi-grid kpi-grid-3">
         {REPORT_CARDS.map((card, idx) => {
           const isAllowed = card.permissionCheck(user);
 
@@ -183,25 +183,18 @@ export default function ReportsHub() {
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '0.75rem',
-                  position: 'relative'
+                  position: 'relative',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{
-                    padding: '0.625rem',
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border)',
-                    background: 'var(--surface-elevated)',
-                    color: 'var(--text-muted)',
-                    display: 'inline-flex'
-                  }}>
+                  <div className="home-ic tone-muted">
                     <card.icon size={20} />
                   </div>
                   <Lock size={16} className="text-muted" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-muted" style={{ color: 'var(--text-muted)' }}>{card.title}</h3>
-                  <p className="text-muted text-xs mt-1">{card.description}</p>
+                  <h3 className="text-base font-semibold text-muted">{card.title}</h3>
+                  <p className="text-muted text-sm mt-1">{card.description}</p>
                 </div>
               </div>
             );
@@ -217,35 +210,24 @@ export default function ReportsHub() {
                 flexDirection: 'column',
                 gap: '0.75rem',
                 justifyContent: 'space-between',
-                cursor: 'pointer',
                 textDecoration: 'none',
-                transition: 'all var(--transition-base)'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'var(--accent)';
-                e.currentTarget.style.boxShadow = 'var(--shadow-glow)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'var(--border)';
-                e.currentTarget.style.boxShadow = 'none';
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-                  <div style={{
-                    padding: '0.625rem',
-                    borderRadius: 'var(--radius-md)',
-                    border: `1px solid ${card.borderColor}`,
-                    backgroundColor: card.bgColor,
-                    color: card.textColor,
-                    display: 'inline-flex'
-                  }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
+                  <div
+                    className="home-ic"
+                    style={{
+                      backgroundColor: card.bgColor,
+                      color: card.textColor,
+                    }}
+                  >
                     <card.icon size={20} />
                   </div>
-                  <ChevronRight size={16} className="text-secondary" />
+                  <ChevronRight size={16} className="text-muted" />
                 </div>
-                <h3 className="text-sm font-bold text-primary">{card.title}</h3>
-                <p className="text-secondary text-xs mt-1">{card.description}</p>
+                <h3 className="text-base font-semibold text-primary">{card.title}</h3>
+                <p className="text-secondary text-sm mt-1">{card.description}</p>
               </div>
             </Link>
           );
