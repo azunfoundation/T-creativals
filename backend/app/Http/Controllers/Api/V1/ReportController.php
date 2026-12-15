@@ -1168,13 +1168,10 @@ class ReportController extends Controller
             }
 
             // ── 5. Alerts list (always own records) ─────────────────────────
-            $alertsQuery = DB::table('alerts')->where('user_id', $user->id);
-            if ($projectId) {
-                $alertsQuery->where(function($aq) use ($projectId) {
-                    $aq->where('project_id', $projectId)->orWhereNull('project_id');
-                });
-            }
-            $dashboardData['alerts_list'] = $alertsQuery
+            // Alerts belong to a user, not a project (the table has no
+            // project_id column), so the workspace project filter does not apply.
+            $dashboardData['alerts_list'] = DB::table('alerts')
+                ->where('user_id', $user->id)
                 ->orderBy('created_at', 'desc')
                 ->limit(10)
                 ->get();

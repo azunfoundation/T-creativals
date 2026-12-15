@@ -442,4 +442,41 @@ class Sprint13DashboardTest extends TestCase
             ->getJson('/api/v1/reports/dashboard/briefing?project_id=999999')
             ->assertStatus(404);
     }
+
+    /**
+     * Regression: selecting a project in the workspace switcher used to 500
+     * because the alerts query filtered on a project_id column that the
+     * alerts table does not have.
+     */
+    public function test_dashboard_loads_with_a_project_filter(): void
+    {
+        $project = Project::create([
+            'project_number' => 'PRJ-DASH-FILTER',
+            'name' => 'Project Filter Fixture',
+            'client_id' => $this->founder->id,
+            'manager_id' => $this->founder->id,
+            'status' => 'active',
+            'start_date' => now()->subMonth()->toDateString(),
+            'end_date' => now()->addMonth()->toDateString(),
+            'budget_amount' => 1000,
+        ]);
+
+        DB::table('alerts')->insert([
+            'user_id' => $this->founder->id,
+            'type' => 'system',
+            'title' => 'Filter fixture alert',
+            'body' => 'Shown regardless of the selected project.',
+            'is_read' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $data = $this->actingAs($this->founder, 'sanctum')
+            ->getJson('/api/v1/reports/dashboard?project_id=' . $project->id)
+            ->assertStatus(200)
+            ->json();
+
+        $titles = array_column($data['alerts_list'] ?? [], 'title');
+        $this->assertContains('Filter fixture alert', $titles);
+    }
 }
