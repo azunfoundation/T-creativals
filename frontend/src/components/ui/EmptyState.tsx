@@ -10,6 +10,7 @@ interface EmptyStateProps {
 export function EmptyState({ title, description, icon, action }: EmptyStateProps) {
   return (
     <div
+      role="status"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -28,10 +29,10 @@ export function EmptyState({ title, description, icon, action }: EmptyStateProps
           {icon}
         </div>
       )}
-      <h3 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+      <h3 style={{ fontSize: '1.0625rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
         {title}
       </h3>
-      <p style={{ maxWidth: '400px', marginBottom: action ? '1.5rem' : 0, lineHeight: 1.5 }}>
+      <p style={{ maxWidth: '400px', marginBottom: action ? '1.5rem' : 0, lineHeight: 1.5, fontSize: '0.875rem' }}>
         {description}
       </p>
       {action && <div>{action}</div>}

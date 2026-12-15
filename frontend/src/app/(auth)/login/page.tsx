@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Zap, BarChart3, Shield, Users, ArrowRight, WifiOff } from 'lucide-react';
+import Link from 'next/link';
+import { Eye, EyeOff, Zap, BarChart3, Shield, Users, ArrowRight, WifiOff, AlertTriangle } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { checkBackendHealth } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -34,6 +35,15 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [backendReachable, setBackendReachable] = useState<boolean | null>(null);
+  const [capsLock, setCapsLock] = useState(false);
+
+  // After signing in, return to the page that sent the user here. Only
+  // same-site paths are honoured so the link cannot redirect off-site.
+  const destination = () => {
+    if (typeof window === 'undefined') return '/dashboard';
+    const next = new URLSearchParams(window.location.search).get('next');
+    return next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+  };
 
   // Probe the backend so users see "server offline" instead of a misleading
   // credentials error. Re-checks periodically while unreachable.
@@ -62,7 +72,7 @@ export default function LoginPage() {
       if (user?.must_change_password) {
         router.replace('/settings/change-password');
       } else {
-        router.replace('/dashboard');
+        router.replace(destination());
       }
     }
   }, [isAuthenticated, user, router]);
@@ -88,6 +98,8 @@ export default function LoginPage() {
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
+      // Put the cursor on the first field that needs fixing.
+      document.getElementById(errs.email ? 'email' : 'password')?.focus();
       return;
     }
     setFieldErrors({});
@@ -97,7 +109,7 @@ export default function LoginPage() {
       if (updatedUser?.must_change_password) {
         router.replace('/settings/change-password');
       } else {
-        router.replace('/dashboard');
+        router.replace(destination());
       }
     } catch {
       // error is set in store
@@ -161,14 +173,14 @@ export default function LoginPage() {
 
           {/* Tagline */}
           <div style={{ marginBottom: '3rem' }}>
-            <h1 style={{
+            <p style={{
               fontSize: '2.5rem', fontWeight: 800,
               color: '#ffffff', lineHeight: 1.2,
               letterSpacing: '-0.03em', marginBottom: '1rem',
             }}>
               Your Agency.<br />
               <span style={{ color: '#a78bfa' }}>One OS.</span>
-            </h1>
+            </p>
             <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '1.0625rem', lineHeight: 1.6 }}>
               Manage your entire creative agency from a single, powerful platform.
             </p>
@@ -199,7 +211,7 @@ export default function LoginPage() {
           {/* Bottom text */}
           <div style={{ marginTop: 'auto', paddingTop: '3rem' }}>
             <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.75rem' }}>
-              © 2025 Creativals. All rights reserved.
+              © {new Date().getFullYear()} Creativals. All rights reserved.
             </p>
           </div>
         </div>
@@ -238,9 +250,9 @@ export default function LoginPage() {
 
           {/* Heading */}
           <div style={{ marginBottom: '2rem' }}>
-            <h2 style={{ fontSize: '1.625rem', fontWeight: 700, marginBottom: '0.375rem', color: 'var(--text-primary)' }}>
+            <h1 style={{ fontSize: '1.625rem', fontWeight: 700, marginBottom: '0.375rem', color: 'var(--text-primary)' }}>
               Sign in
-            </h2>
+            </h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
               Welcome back. Enter your credentials to continue.
             </p>
@@ -250,7 +262,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {/* Backend offline warning */}
             {backendReachable === false && (
-              <div style={{
+              <div role="status" style={{
                 background: 'var(--warning-subtle, rgba(245,158,11,0.1))',
                 border: '1px solid var(--warning, #f59e0b)',
                 borderRadius: 'var(--radius-md)',
@@ -263,16 +275,18 @@ export default function LoginPage() {
               }}>
                 <WifiOff size={15} style={{ flexShrink: 0, marginTop: 2 }} />
                 <span>
-                  The server is currently unreachable. If you are running locally, start the
-                  backend (run <code>start-local.bat</code>). This message will disappear
-                  automatically once the server is back.
+                  We can&apos;t reach the server right now, so signing in won&apos;t work yet.
+                  {process.env.NODE_ENV === 'development'
+                    ? <> Start the backend (run <code>start-local.bat</code>).</>
+                    : ' Check your internet connection.'}
+                  {' '}This message disappears on its own once the server is back.
                 </span>
               </div>
             )}
 
             {/* Global error */}
             {error && (
-              <div style={{
+              <div role="alert" style={{
                 background: 'var(--danger-subtle)',
                 border: '1px solid var(--danger)',
                 borderRadius: 'var(--radius-md)',
@@ -296,24 +310,29 @@ export default function LoginPage() {
                 type="email"
                 autoComplete="email"
                 placeholder="you@yourcompany.com"
+                autoFocus
+                inputMode="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-invalid={!!fieldErrors.email}
+                aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setFieldErrors((p) => ({ ...p, email: undefined })); }}
                 className={cn('form-input', fieldErrors.email && 'error')}
               />
-              {fieldErrors.email && <span className="form-error">{fieldErrors.email}</span>}
+              {fieldErrors.email && <span id="email-error" role="alert" className="form-error">{fieldErrors.email}</span>}
             </div>
 
             {/* Password */}
             <div className="form-group">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <label className="form-label" htmlFor="password">Password</label>
-                <button
-                  type="button"
-                  onClick={() => router.push('/forgot-password')}
-                  style={{ color: 'var(--accent)', fontSize: '0.8125rem', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer' }}
+                <Link
+                  href="/forgot-password"
+                  style={{ color: 'var(--accent)', fontSize: '0.8125rem', fontWeight: 500 }}
                 >
                   Forgot password?
-                </button>
+                </Link>
               </div>
               <div style={{ position: 'relative' }}>
                 <input
@@ -321,6 +340,10 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   placeholder="••••••••"
+                  aria-invalid={!!fieldErrors.password}
+                  aria-describedby={fieldErrors.password ? 'password-error' : undefined}
+                  onKeyUp={(e) => setCapsLock(e.getModifierState?.('CapsLock') ?? false)}
+                  onBlur={() => setCapsLock(false)}
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setFieldErrors((p) => ({ ...p, password: undefined })); }}
                   className={cn('form-input', fieldErrors.password && 'error')}
@@ -335,12 +358,19 @@ export default function LoginPage() {
                     color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer',
                     display: 'flex', alignItems: 'center',
                   }}
-                  aria-label="Toggle password visibility"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  title={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
-              {fieldErrors.password && <span className="form-error">{fieldErrors.password}</span>}
+              {fieldErrors.password && <span id="password-error" role="alert" className="form-error">{fieldErrors.password}</span>}
+              {capsLock && !fieldErrors.password && (
+                <span role="status" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', color: 'var(--warning)' }}>
+                  <AlertTriangle size={12} /> Caps Lock is on
+                </span>
+              )}
             </div>
 
             {/* Submit */}
@@ -348,6 +378,7 @@ export default function LoginPage() {
               id="login-submit"
               type="submit"
               disabled={isLoading}
+              aria-busy={isLoading}
               className="btn btn-primary btn-lg"
               style={{ width: '100%', marginTop: '0.5rem', gap: '0.625rem', fontSize: '0.9375rem' }}
             >
@@ -367,6 +398,10 @@ export default function LoginPage() {
 
           <p style={{ marginTop: '2rem', color: 'var(--text-muted)', fontSize: '0.75rem', textAlign: 'center' }}>
             Protected by enterprise-grade security. All data encrypted in transit.
+          </p>
+          <p style={{ marginTop: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.8125rem', textAlign: 'center' }}>
+            Are you a client?{' '}
+            <Link href="/portal/login" style={{ color: 'var(--accent)', fontWeight: 500 }}>Go to the client portal</Link>
           </p>
         </div>
       </div>

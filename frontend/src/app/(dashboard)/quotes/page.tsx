@@ -1205,6 +1205,7 @@ export default function QuotesPage() {
                                             const comments = await prompt({
                                               title: 'Approve Quote',
                                               message: 'Comments / Notes (Optional)',
+                                              confirmLabel: 'Approve quote',
                                               placeholder: 'e.g. Approved. Terms are good.',
                                               defaultValue: ''
                                             });
@@ -1237,6 +1238,8 @@ export default function QuotesPage() {
                                             const comments = await prompt({
                                               title: 'Reject Quote',
                                               message: 'Reason for rejection (Required)',
+                                              required: true,
+                                              confirmLabel: 'Reject quote',
                                               placeholder: 'e.g. Budget is too low. Adjust rates.',
                                               defaultValue: ''
                                             });

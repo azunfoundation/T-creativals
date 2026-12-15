@@ -123,7 +123,7 @@ export default function PortalLoginPage() {
           </div>
 
           <div style={{ marginTop: 'auto', paddingTop: '3rem' }}>
-            <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.75rem' }}>© 2025 Creativals. All rights reserved.</p>
+            <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.75rem' }}>© {new Date().getFullYear()} Creativals. All rights reserved.</p>
           </div>
         </div>
       </div>
@@ -159,7 +159,7 @@ export default function PortalLoginPage() {
           <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {/* Global error */}
             {error && (
-              <div style={{ background: 'var(--danger-subtle)', border: '1px solid var(--danger)', borderRadius: 'var(--radius-md)', padding: '0.75rem 1rem', color: 'var(--danger)', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div role="alert" style={{ background: 'var(--danger-subtle)', border: '1px solid var(--danger)', borderRadius: 'var(--radius-md)', padding: '0.75rem 1rem', color: 'var(--danger)', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Lock size={14} />
                 {error}
               </div>
@@ -173,11 +173,16 @@ export default function PortalLoginPage() {
                 type="email"
                 autoComplete="email"
                 placeholder="client@yourcompany.com"
+                autoFocus
+                inputMode="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-invalid={!!fieldErrors.email}
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setFieldErrors((p) => ({ ...p, email: undefined })); }}
                 className={`form-input${fieldErrors.email ? ' error' : ''}`}
               />
-              {fieldErrors.email && <span className="form-error">{fieldErrors.email}</span>}
+              {fieldErrors.email && <span role="alert" className="form-error">{fieldErrors.email}</span>}
             </div>
 
             {/* Password */}
@@ -198,12 +203,14 @@ export default function PortalLoginPage() {
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
                   style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                  aria-label="Toggle password visibility"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  title={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
-              {fieldErrors.password && <span className="form-error">{fieldErrors.password}</span>}
+              {fieldErrors.password && <span role="alert" className="form-error">{fieldErrors.password}</span>}
             </div>
 
             {/* Submit */}
@@ -211,6 +218,7 @@ export default function PortalLoginPage() {
               id="portal-login-submit"
               type="submit"
               disabled={isLoading}
+              aria-busy={isLoading}
               className="btn btn-primary btn-lg"
               style={{ width: '100%', marginTop: '0.5rem', gap: '0.625rem', fontSize: '0.9375rem', background: 'linear-gradient(135deg, #059669, #10b981)', borderColor: 'transparent' }}
             >

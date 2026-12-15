@@ -514,7 +514,7 @@ export default function ExpensesDashboard() {
     if (action === 'reject') {
       // Rejection reason is a real, stored field — approval has no comment field, so we
       // don't prompt for (and silently discard) one there.
-      const reason = await prompt({ message: 'Enter the reason for rejecting this expense:' });
+      const reason = await prompt({ title: 'Reject expense', message: 'Enter the reason for rejecting this expense:', confirmLabel: 'Reject' });
       if (reason === null) return;
       approveExpenseMutation.mutate({ id, action, notes: reason || undefined });
       return;

@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AlertTriangle } from 'lucide-react';
 
 interface ConfirmModalProps {
@@ -21,10 +21,43 @@ export function ConfirmModal({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
-  // Close on Escape
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+
+  // Focus moves into the dialog and returns to where it was on close. A
+  // destructive confirm starts on Cancel, so a stray Enter cannot delete.
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    (danger ? cancelRef.current : confirmRef.current)?.focus();
+    return () => {
+      if (previous && document.contains(previous)) previous.focus();
+    };
+  }, [danger]);
+
+  // Escape closes; Tab stays inside the dialog.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCancel();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const first = cancelRef.current;
+        const last = confirmRef.current;
+        if (!first || !last) return;
+        if (!dialogRef.current?.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -32,6 +65,7 @@ export function ConfirmModal({
 
   return (
     <div
+      data-top-layer
       style={{
         position: 'fixed', inset: 0, zIndex: 1000,
         background: 'rgba(0,0,0,0.6)',
@@ -42,9 +76,11 @@ export function ConfirmModal({
       onClick={onCancel}
     >
       <div
-        role="dialog"
+        ref={dialogRef}
+        role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
+        aria-describedby="confirm-modal-message"
         style={{
           background: 'var(--surface-elevated)',
           border: '1px solid var(--border)',
@@ -76,18 +112,22 @@ export function ConfirmModal({
         </div>
 
         {/* Message */}
-        <p style={{
+        <p id="confirm-modal-message" style={{
           fontSize: '0.9rem',
           color: 'var(--text-secondary)',
           lineHeight: 1.6,
           marginBottom: '1.5rem',
+          whiteSpace: 'pre-line',
+          overflowWrap: 'anywhere',
         }}>
           {message}
         </p>
 
         {/* Actions */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
+            ref={cancelRef}
+            type="button"
             onClick={onCancel}
             style={{
               padding: '0.5rem 1.125rem',
@@ -106,6 +146,8 @@ export function ConfirmModal({
             {cancelLabel}
           </button>
           <button
+            ref={confirmRef}
+            type="button"
             onClick={onConfirm}
             style={{
               padding: '0.5rem 1.125rem',

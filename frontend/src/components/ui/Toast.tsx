@@ -62,14 +62,18 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
     requestAnimationFrame(() => setVisible(true));
   }, []);
 
-  // auto-dismiss
+  // auto-dismiss — errors and warnings stay longer so they can be read, and
+  // the timer pauses while the pointer or keyboard focus is on the toast.
+  const [paused, setPaused] = useState(false);
+  const duration = toast.type === 'error' ? 8000 : toast.type === 'warning' ? 6000 : 4000;
   useEffect(() => {
+    if (paused) return;
     const timer = setTimeout(() => {
       setVisible(false);
       setTimeout(() => onDismiss(toast.id), 300);
-    }, 4000);
+    }, duration);
     return () => clearTimeout(timer);
-  }, [toast.id, onDismiss]);
+  }, [toast.id, onDismiss, paused, duration]);
 
   const handleClose = () => {
     setVisible(false);
@@ -78,6 +82,12 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
 
   return (
     <div
+      className="toast-item"
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       style={{
         display: 'flex',
         alignItems: 'flex-start',
@@ -88,8 +98,6 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
         borderLeft: `4px solid ${border}`,
         borderRadius: 'var(--radius-md)',
         boxShadow: 'var(--shadow-lg)',
-        minWidth: 280,
-        maxWidth: 380,
         transform: visible ? 'translateX(0)' : 'translateX(110%)',
         opacity: visible ? 1 : 0,
         transition: 'transform 0.3s ease, opacity 0.3s ease',
@@ -121,6 +129,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
           fontSize: '0.875rem',
           color: 'var(--text-primary)',
           lineHeight: 1.4,
+          overflowWrap: 'anywhere',
         }}
       >
         {toast.message}
@@ -129,6 +138,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
       {/* Close */}
       <button
         onClick={handleClose}
+        aria-label="Dismiss notification"
         style={{
           background: 'none',
           border: 'none',
@@ -137,7 +147,8 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '1px',
+          padding: '4px',
+          margin: '-3px -4px -3px 0',
           lineHeight: 1,
           flexShrink: 0,
         }}
@@ -151,21 +162,10 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
 // ─── Container ────────────────────────────────────────────────────────────────
 
 function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: string) => void }) {
-  if (toasts.length === 0) return null;
-
+  // The live region stays mounted (even when empty) so screen readers
+  // reliably announce the first toast.
   return (
-    <div
-      style={{
-        position: 'fixed',
-        bottom: '1.5rem',
-        right: '1.5rem',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '0.5rem',
-        zIndex: 9999,
-        pointerEvents: 'none',
-      }}
-    >
+    <div className="toast-stack" aria-live="polite" aria-relevant="additions">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />
       ))}
@@ -180,7 +180,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, { id, message, type }]);
+    setToasts((prev) => {
+      // A double-click or a retry loop must not stack identical toasts.
+      if (prev.some((t) => t.message === message && t.type === type)) return prev;
+      // Keep the stack short: oldest drops off once there are four.
+      return [...prev.slice(-3), { id, message, type }];
+    });
   }, []);
 
   const dismiss = useCallback((id: string) => {

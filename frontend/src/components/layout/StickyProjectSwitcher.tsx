@@ -98,6 +98,8 @@ export function StickyProjectSwitcher() {
         className="topbar-workspace-switcher-btn"
         title="Current Workspace Context — filters dashboard data & preselects project across workflows"
         aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-label={`Workspace: ${activeProject ? activeProject.name : 'All Projects'}. Change project`}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -116,7 +118,7 @@ export function StickyProjectSwitcher() {
       >
         <Layers size={14} style={{ color: activeProject ? 'var(--accent)' : 'var(--text-muted)' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+          <span className="topbar-workspace-label" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500 }}>
             Workspace:
           </span>
           <span

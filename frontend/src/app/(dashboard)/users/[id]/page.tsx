@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import { users as usersApi, employeeCompensationApi, getApiErrorMessage } from '@/lib/api';
 import type { EmployeeCompensation, User } from '@/lib/api';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { SkeletonCard, SkeletonTable } from '@/components/ui/Skeleton';
 import { AlertCircle } from 'lucide-react';
 import { HelpIcon } from '@/components/ui/HelpIcon';
 import { HowToUseGuide } from '@/components/ui/HowToUseGuide';
@@ -121,7 +122,14 @@ export default function UserProfilePage() {
     });
   };
 
-  if (isLoading) return <div style={{ padding: '2rem' }}>Loading...</div>;
+  if (isLoading) {
+    return (
+      <div style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <SkeletonCard height={140} />
+        <div className="data-table-wrap"><SkeletonTable rows={4} cols={4} /></div>
+      </div>
+    );
+  }
 
   if (isError) {
     return (

@@ -12,6 +12,7 @@ export function SkeletonLine({
 }) {
   return (
     <div
+      aria-hidden="true"
       style={{
         width,
         height,
@@ -53,7 +54,8 @@ export function SkeletonTable({
   cols?: number;
 }) {
   return (
-    <div>
+    <div role="status" aria-busy="true">
+      <span className="sr-only">Loading…</span>
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}

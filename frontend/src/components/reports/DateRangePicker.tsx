@@ -11,6 +11,7 @@ interface DateRangePickerProps {
 
 export default function DateRangePicker({ from, to, onChange }: DateRangePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const rootRef = React.useRef<HTMLDivElement>(null);
   const [preset, setPreset] = useState<string>('This FY');
 
   // Helper to format Date objects as YYYY-MM-DD local dates
@@ -66,20 +67,43 @@ export default function DateRangePicker({ from, to, onChange }: DateRangePickerP
   };
 
   const handleCustomDateChange = (type: 'from' | 'to', value: string) => {
+    // Clearing a date would send an empty range to the report API.
+    if (!value) return;
     setPreset('Custom');
+    // Keep the range valid: a start after the end drags the other side along.
     if (type === 'from') {
-      onChange(value, to);
+      onChange(value, to && value > to ? value : to);
     } else {
-      onChange(from, value);
+      onChange(from && value < from ? value : from, value);
     }
   };
 
+  // Close the preset menu on outside click or Escape.
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setIsOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); setIsOpen(false); }
+    };
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen]);
+
   return (
     <div
+      ref={rootRef}
       style={{
         position: 'relative',
         display: 'inline-flex',
         alignItems: 'center',
+        flexWrap: 'wrap',
+        maxWidth: '100%',
         gap: '0.5rem',
         background: 'var(--surface)',
         border: '1px solid var(--border)',
@@ -95,7 +119,11 @@ export default function DateRangePicker({ from, to, onChange }: DateRangePickerP
       {/* Preset Selector */}
       <div style={{ position: 'relative' }}>
         <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
+          aria-haspopup="menu"
+          aria-expanded={isOpen}
+          aria-label={`Date range: ${preset}`}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -111,6 +139,7 @@ export default function DateRangePicker({ from, to, onChange }: DateRangePickerP
 
         {isOpen && (
           <div
+            role="menu"
             style={{
               position: 'absolute',
               left: 0,
@@ -127,11 +156,15 @@ export default function DateRangePicker({ from, to, onChange }: DateRangePickerP
             {Object.keys(presets).map((name) => (
               <button
                 key={name}
+                type="button"
+                role="menuitemradio"
+                aria-checked={preset === name}
                 onClick={() => handlePresetSelect(name)}
                 style={{
                   width: '100%',
                   textAlign: 'left',
                   padding: '0.375rem 0.75rem',
+                  fontWeight: preset === name ? 700 : 400,
                   color: 'var(--text-secondary)',
                   fontSize: '0.75rem',
                   cursor: 'pointer',
@@ -182,6 +215,8 @@ export default function DateRangePicker({ from, to, onChange }: DateRangePickerP
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
         <input
           type="date"
+          aria-label="From date"
+          max={to || undefined}
           value={from}
           onChange={(e) => handleCustomDateChange('from', e.target.value)}
           className="form-input"
@@ -199,6 +234,8 @@ export default function DateRangePicker({ from, to, onChange }: DateRangePickerP
         <span style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>to</span>
         <input
           type="date"
+          aria-label="To date"
+          min={from || undefined}
           value={to}
           onChange={(e) => handleCustomDateChange('to', e.target.value)}
           className="form-input"

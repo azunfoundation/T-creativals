@@ -306,7 +306,7 @@ export default function ExpenseDetailPage({ params }: { params: Promise<Params> 
   };
 
   const handleReject = async () => {
-    const reason = await prompt({ message: 'Enter the reason for rejecting this expense:' });
+    const reason = await prompt({ title: 'Reject expense', message: 'Enter the reason for rejecting this expense:', confirmLabel: 'Reject' });
     if (reason === null) return;
     rejectMutation.mutate(reason || undefined);
   };

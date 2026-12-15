@@ -22,7 +22,7 @@ export default function HeroSection({ userName, quickActions, currentMonthName }
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
 
   // Format today's date nicely: e.g., "Monday, 10 July 2026"
-  const formattedToday = now.toLocaleDateString('en-US', {
+  const formattedToday = now.toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

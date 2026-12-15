@@ -28,6 +28,7 @@ export function FileUpload({
   const [isDragActive, setIsDragActive] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [fileName, setFileName] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Default validation rules based on type
@@ -105,6 +106,7 @@ export function FileUpload({
     }
 
     // 3. Perform Upload
+    setFileName(file.name);
     setUploading(true);
     if (onUploadStart) onUploadStart();
 
@@ -118,6 +120,9 @@ export function FileUpload({
       if (onUploadError) onUploadError(msg);
     } finally {
       setUploading(false);
+      // Clear the picker so choosing the same file again (after an error or
+      // a removal) still triggers an upload.
+      if (inputRef.current) inputRef.current.value = '';
     }
   };
 
@@ -135,7 +140,12 @@ export function FileUpload({
     e.preventDefault();
     e.stopPropagation();
     setIsDragActive(false);
+    if (uploading) return;
 
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 1) {
+      setErrorMsg('Please drop one file at a time.');
+      return;
+    }
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       validateAndUpload(e.dataTransfer.files[0]);
     }
@@ -149,6 +159,7 @@ export function FileUpload({
   };
 
   const onButtonClick = () => {
+    if (uploading) return;
     inputRef.current?.click();
   };
 
@@ -174,6 +185,16 @@ export function FileUpload({
         onDragLeave={handleDrag}
         onDrop={handleDrop}
         onClick={onButtonClick}
+        role="button"
+        tabIndex={0}
+        aria-label={`${label ? `${label}: ` : ''}choose a file to upload. ${limits.desc}`}
+        aria-busy={uploading}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onButtonClick();
+          }
+        }}
         style={{
           border: isDragActive ? '2px dashed var(--accent)' : '2px dashed var(--border)',
           borderRadius: 'var(--radius-lg)',
@@ -206,6 +227,8 @@ export function FileUpload({
           ref={inputRef}
           type="file"
           style={{ display: 'none' }}
+          accept={limits.mimeTypes.join(',')}
+          tabIndex={-1}
           onChange={handleChange}
           disabled={uploading}
         />
@@ -213,13 +236,13 @@ export function FileUpload({
         {uploading ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
             <Loader2 size={32} className="animate-spin" style={{ color: 'var(--accent)' }} />
-            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Uploading file...</span>
+            <span role="status" style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>Uploading {fileName || 'file'}…</span>
           </div>
         ) : (
           <>
             <UploadCloud size={32} style={{ color: 'var(--text-secondary)', marginBottom: '0.5rem' }} />
             <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-              Drag & drop file here, or <span style={{ color: 'var(--accent)', textDecoration: 'underline' }}>browse</span>
+              {isDragActive ? 'Drop the file to upload' : 'Drag & drop a file here, or '}<span hidden={isDragActive} style={{ color: 'var(--accent)', textDecoration: 'underline' }}>browse</span>
             </span>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
               {limits.desc}
@@ -230,6 +253,7 @@ export function FileUpload({
 
       {errorMsg && (
         <div
+          role="alert"
           style={{
             display: 'flex',
             alignItems: 'flex-start',
@@ -245,6 +269,8 @@ export function FileUpload({
           <div style={{ flex: 1, fontSize: '0.8rem', color: 'var(--danger)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>{errorMsg}</span>
             <button
+              type="button"
+              aria-label="Dismiss error"
               onClick={(e) => {
                 e.stopPropagation();
                 setErrorMsg(null);

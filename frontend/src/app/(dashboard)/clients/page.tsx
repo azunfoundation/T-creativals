@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/useToast';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { HelpIcon } from '@/components/ui/HelpIcon';
 import { HowToUseGuide } from '@/components/ui/HowToUseGuide';
+import { SkeletonTable } from '@/components/ui/Skeleton';
 
 const CLIENTS_HOWTO = {
   overview: 'A client record is the company or person you do work for. Projects, invoices, and quotes are linked to a client, so every bill, payment, and project can be traced back to the right account. This page lists all clients; click a row to open the full client page with their contacts, projects, invoices, quotes, and communication history.',
@@ -76,6 +77,16 @@ export default function ClientsPage() {
   const [editError, setEditError] = useState('');
 
   const [clientToDelete, setClientToDelete] = useState<ClientDirectoryRow | null>(null);
+
+  // "New Client" in the top bar / command palette lands here with ?new=true
+  // and opens the form directly, like every other quick-create action.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('new') === 'true' && canCreate) {
+      setShowInviteModal(true);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, [canCreate]);
 
   // The Clients module's own endpoint (clients.view) — the reports endpoint
   // this page previously used requires reports.* permissions that sales
@@ -142,10 +153,13 @@ export default function ClientsPage() {
   const clients = data?.breakdown || [];
   const summary = data?.summary || { total_clients: 0, total_active: 0, total_billed: 0, total_collected: 0, total_outstanding: 0 };
 
+  // Trimmed and null-safe: a stray space or a client with no email on file
+  // no longer empties (or crashes) the list.
+  const needle = searchQuery.trim().toLowerCase();
   const filteredClients = clients.filter(c =>
-    c.client_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (c.company_name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.client_email.toLowerCase().includes(searchQuery.toLowerCase())
+    (c.client_name || '').toLowerCase().includes(needle) ||
+    (c.company_name || '').toLowerCase().includes(needle) ||
+    (c.client_email || '').toLowerCase().includes(needle)
   );
 
   const openEdit = (c: ClientDirectoryRow) => {
@@ -240,24 +254,42 @@ export default function ClientsPage() {
       </div>
 
       {/* Filter Bar */}
-      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-        <div style={{ position: 'relative', flex: 1, maxWidth: '400px' }}>
-          <Search size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ position: 'relative', flex: 1, maxWidth: '400px', minWidth: '220px' }}>
+          <Search size={16} aria-hidden="true" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input
-            type="text"
+            type="search"
+            aria-label="Search clients"
             placeholder="Search by company, name, or email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape') setSearchQuery(''); }}
             className="form-input"
-            style={{ paddingLeft: '2.25rem', width: '100%' }}
+            style={{ paddingLeft: '2.25rem', paddingRight: searchQuery ? '2.25rem' : undefined, width: '100%' }}
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              title="Clear search"
+              style={{ position: 'absolute', right: '0.5rem', top: '50%', transform: 'translateY(-50%)', display: 'flex', padding: 4, color: 'var(--text-muted)' }}
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
+        {!isLoading && clients.length > 0 && (
+          <span role="status" style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+            {needle ? `${filteredClients.length} of ${clients.length} clients` : `${clients.length} client${clients.length === 1 ? '' : 's'}`}
+          </span>
+        )}
       </div>
 
       {/* Directory Table */}
       <div className="data-table-wrap" style={{ overflowX: 'auto' }}>
         {isLoading ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)', animation: 'pulse 1.5s infinite' }}>Loading Client Directory...</div>
+          <SkeletonTable rows={8} cols={5} />
         ) : filteredClients.length === 0 ? (
           <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center' }}>
             <Building2 style={{ width: '3rem', height: '3rem', color: 'var(--border)' }} />
@@ -273,7 +305,8 @@ export default function ClientsPage() {
               </>
             ) : (
               <>
-                <h3 className="font-semibold text-primary">No clients match your search</h3>
+                <h3 className="font-semibold text-primary">No clients match &ldquo;{searchQuery.trim()}&rdquo;</h3>
+                <p style={{ fontSize: '0.75rem' }}>Check the spelling, or search by email instead.</p>
                 <button onClick={() => setSearchQuery('')} className="btn btn-secondary" style={{ marginTop: '0.5rem' }}>
                   Clear Search
                 </button>
@@ -300,7 +333,19 @@ export default function ClientsPage() {
             </thead>
             <tbody>
               {filteredClients.map((c) => (
-                <tr key={c.client_id} style={{ cursor: 'pointer' }} onClick={() => router.push(`/clients/${c.client_id}`)}>
+                <tr
+                  key={c.client_id}
+                  style={{ cursor: 'pointer' }}
+                  tabIndex={0}
+                  aria-label={`Open ${c.company_name || c.client_name}`}
+                  onClick={() => router.push(`/clients/${c.client_id}`)}
+                  onKeyDown={(e) => {
+                    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      router.push(`/clients/${c.client_id}`);
+                    }
+                  }}
+                >
                   <td>
                     <div className="font-semibold text-primary">{c.company_name || c.client_name}</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -314,6 +359,7 @@ export default function ClientsPage() {
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <span
+                        aria-hidden="true"
                         style={{
                           display: 'inline-block',
                           width: '8px',
@@ -325,6 +371,9 @@ export default function ClientsPage() {
                       <span style={{ fontWeight: 600, color: c.health_score >= 80 ? 'var(--success)' : c.health_score >= 50 ? 'var(--warning)' : 'var(--danger)' }}>
                         {c.health_score}
                       </span>
+                      <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>
+                        {c.health_score >= 80 ? 'Healthy' : c.health_score >= 50 ? 'Watch' : 'At risk'}
+                      </span>
                     </div>
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
@@ -333,10 +382,14 @@ export default function ClientsPage() {
                         onClick={() => portalMutation.mutate({ clientId: c.client_id, is_client_portal_user: !c.is_client_portal_user })}
                         disabled={portalMutation.isPending}
                         title={c.is_client_portal_user ? 'Portal login enabled — click to block' : 'Portal login blocked — click to allow'}
+                        role="switch"
+                        aria-checked={!!c.is_client_portal_user}
+                        aria-label={`Portal access for ${c.company_name || c.client_name}`}
                         style={{
                           position: 'relative', width: '40px', height: '22px', borderRadius: '11px',
                           background: c.is_client_portal_user ? 'var(--success)' : 'var(--border)',
-                          border: 'none', cursor: 'pointer', transition: 'background-color 0.2s',
+                          border: 'none', cursor: portalMutation.isPending ? 'wait' : 'pointer', transition: 'background-color 0.2s',
+                          opacity: portalMutation.isPending ? 0.6 : 1,
                           display: 'flex', alignItems: 'center', padding: '2px',
                         }}
                       >
@@ -374,6 +427,7 @@ export default function ClientsPage() {
                         onClick={() => router.push(`/clients/${c.client_id}`)}
                         className="btn btn-icon"
                         title="Open client page"
+                        aria-label={`Open ${c.company_name || c.client_name}`}
                         style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0.375rem', borderRadius: 'var(--radius-sm)' }}
                       >
                         <Eye size={16} />
@@ -383,6 +437,7 @@ export default function ClientsPage() {
                           onClick={() => openEdit(c)}
                           className="btn btn-icon"
                           title="Quick edit"
+                          aria-label={`Edit ${c.company_name || c.client_name}`}
                           style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0.375rem', borderRadius: 'var(--radius-sm)' }}
                         >
                           <Edit2 size={16} />
@@ -393,6 +448,7 @@ export default function ClientsPage() {
                           onClick={() => setClientToDelete(c)}
                           className="btn btn-icon text-danger"
                           title="Delete client"
+                          aria-label={`Delete ${c.company_name || c.client_name}`}
                           style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0.375rem', borderRadius: 'var(--radius-sm)' }}
                         >
                           <Trash2 size={16} />
@@ -416,7 +472,7 @@ export default function ClientsPage() {
                 <Shield className="text-accent" size={20} />
                 Add Client
               </h3>
-              <button onClick={() => setShowInviteModal(false)} className="btn btn-icon">
+              <button onClick={() => setShowInviteModal(false)} className="btn btn-icon" aria-label="Close" title="Close">
                 <X size={18} />
               </button>
             </div>

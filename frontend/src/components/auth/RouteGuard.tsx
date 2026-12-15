@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/auth';
+import { useToast } from '@/hooks/useToast';
 
 const ROUTE_PERMISSIONS: Record<string, string[]> = {
   '/crm':         ['leads.view'],
@@ -24,6 +25,14 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
   const { isLoading, loadUser } = useAuthStore();
   const user = useAuthStore((s) => s.user);
   const [isInitialized, setIsInitialized] = useState(false);
+  const { showToast } = useToast();
+
+  // Send the user to sign-in and bring them back to the page they asked for.
+  const goToLogin = () => {
+    const here = window.location.pathname + window.location.search;
+    const next = here && here !== '/' && here !== '/dashboard' ? `?next=${encodeURIComponent(here)}` : '';
+    router.replace(`/login${next}`);
+  };
 
   // Run ONCE on mount to validate the stored token.
   // Do NOT include `user` in deps — re-running on every user update
@@ -39,11 +48,11 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
         }
         const currentUser = useAuthStore.getState().user;
         if (!currentUser) {
-          router.replace('/login');
+          goToLogin();
           return;
         }
       } else {
-        router.replace('/login');
+        goToLogin();
         return;
       }
       setIsInitialized(true);
@@ -62,18 +71,23 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
     );
     if (matchedPrefix) {
       const required = ROUTE_PERMISSIONS[matchedPrefix];
+      // Directors see every module in the sidebar, so they must not be
+      // bounced off the pages those links open.
       const hasPerm =
-        user.roles?.some((r) => r.name === 'founder') ||
+        user.roles?.some((r) => r.name === 'founder' || r.name === 'director') ||
         required.some((p) => user.permissions?.includes(p));
       if (!hasPerm) {
+        // Say why, instead of silently landing on the dashboard.
+        showToast("You don't have access to that page. Ask an administrator if you need it.", 'warning');
         router.replace('/dashboard');
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, isInitialized, user, router]);
 
   if (isLoading || (!isInitialized && !user)) {
     return (
-      <div style={{
+      <div role="status" aria-live="polite" style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         height: '100vh', background: 'var(--background)',
         color: 'var(--text-secondary)',
@@ -84,7 +98,7 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
           borderTopColor: 'var(--accent)', borderRadius: '50%',
           animation: 'spin 0.8s linear infinite',
         }} />
-        <span style={{ fontSize: 14 }}>Loading...</span>
+        <span style={{ fontSize: 14 }}>Loading your workspace…</span>
       </div>
     );
   }

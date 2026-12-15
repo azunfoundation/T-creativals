@@ -8,6 +8,7 @@ import './globals.css';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ModalProvider } from '@/providers/ModalProvider';
 import { WorkspaceProvider } from '@/providers/WorkspaceProvider';
+import { GlobalUX } from '@/components/ui/GlobalUX';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -37,7 +38,8 @@ export default function RootLayout({
       <head>
         <title>Creativals OS</title>
         <meta name="description" content="Your Agency. One OS. — Creativals OS is an all-in-one ERP platform for creative agencies." />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#0f0f14" />
       </head>
       <body>
         <ThemeProvider
@@ -51,6 +53,7 @@ export default function RootLayout({
               <WorkspaceProvider>
                 <ModalProvider>
                   {children}
+                  <GlobalUX />
                 </ModalProvider>
               </WorkspaceProvider>
             </ToastProvider>

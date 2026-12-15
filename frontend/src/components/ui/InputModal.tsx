@@ -8,6 +8,8 @@ interface InputModalProps {
   defaultValue?: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  /** When true the dialog cannot be submitted empty. */
+  required?: boolean;
   onConfirm: (value: string) => void;
   onCancel: () => void;
 }
@@ -19,28 +21,40 @@ export function InputModal({
   defaultValue = '',
   confirmLabel = 'OK',
   cancelLabel = 'Cancel',
+  required = false,
   onConfirm,
   onCancel,
 }: InputModalProps) {
   const [value, setValue] = useState(defaultValue);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-    inputRef.current?.select();
-  }, []);
+  const canSubmit = !required || value.trim().length > 0;
 
   useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    inputRef.current?.focus();
+    inputRef.current?.select();
+    return () => {
+      if (previous && document.contains(previous)) previous.focus();
+    };
+  }, []);
+
+  // Escape closes from anywhere. Enter is handled by the form itself, so
+  // pressing Enter on the Cancel button no longer submits.
+  useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
-      if (e.key === 'Enter') onConfirm(value);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCancel();
+      }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [onCancel, onConfirm, value]);
+  }, [onCancel]);
 
   return (
     <div
+      data-top-layer
       style={{
         position: 'fixed', inset: 0, zIndex: 1000,
         background: 'rgba(0,0,0,0.6)',
@@ -50,10 +64,14 @@ export function InputModal({
       }}
       onClick={onCancel}
     >
-      <div
+      <form
         role="dialog"
         aria-modal="true"
         aria-labelledby="input-modal-title"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (canSubmit) onConfirm(value);
+        }}
         style={{
           background: 'var(--surface-elevated)',
           border: '1px solid var(--border)',
@@ -98,6 +116,8 @@ export function InputModal({
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={placeholder}
+          aria-labelledby="input-modal-title"
+          aria-required={required || undefined}
           style={{
             width: '100%',
             padding: '0.625rem 0.875rem',
@@ -117,6 +137,7 @@ export function InputModal({
         {/* Actions */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
           <button
+            type="button"
             onClick={onCancel}
             style={{
               padding: '0.5rem 1.125rem',
@@ -135,7 +156,8 @@ export function InputModal({
             {cancelLabel}
           </button>
           <button
-            onClick={() => onConfirm(value)}
+            type="submit"
+            disabled={!canSubmit}
             style={{
               padding: '0.5rem 1.125rem',
               borderRadius: 'var(--radius-md)',
@@ -144,16 +166,15 @@ export function InputModal({
               color: '#fff',
               fontSize: '0.875rem',
               fontWeight: 600,
-              cursor: 'pointer',
+              cursor: canSubmit ? 'pointer' : 'not-allowed',
+              opacity: canSubmit ? 1 : 0.5,
               transition: 'all 0.15s ease',
             }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = '0.85'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = '1'; }}
           >
             {confirmLabel}
           </button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

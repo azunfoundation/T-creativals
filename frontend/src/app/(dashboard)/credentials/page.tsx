@@ -11,6 +11,7 @@ import {
 import { credentialsApi, clientsApi, getApiErrorMessage } from '@/lib/api';
 import type { ClientCredential } from '@/lib/api';
 import { useToast } from '@/hooks/useToast';
+import { formatDate } from '@/lib/utils';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 
 // Render official brand SVG icons for the table rows
@@ -1049,7 +1050,7 @@ export default function CredentialsVaultPage() {
                     {/* Last Updated */}
                     {visibleColumns.updated && (
                       <div style={{ padding: '0.5rem 0.75rem', borderRight: '1px solid var(--border)', fontSize: '0.75rem', color: 'var(--text-secondary)', height: '100%', display: 'flex', alignItems: 'center' }}>
-                        <span>{new Date(row.updated_at).toLocaleDateString()} {new Date(row.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span title={new Date(row.updated_at).toLocaleString('en-IN')}>{formatDate(row.updated_at)} {new Date(row.updated_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
                     )}
 

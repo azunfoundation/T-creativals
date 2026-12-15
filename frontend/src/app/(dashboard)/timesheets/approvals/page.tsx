@@ -175,7 +175,7 @@ export default function TimesheetApprovalsPage() {
   };
 
   const handleSingleReject = async (id: number) => {
-    const notes = await prompt({ message: 'Enter reason for rejection:' });
+    const notes = await prompt({ title: 'Reject timesheet', message: 'Enter reason for rejection:', required: true, confirmLabel: 'Reject' });
     if (notes === null) return; // user cancelled prompt
     if (!notes.trim()) {
       showToast('Rejection notes are required.', 'info');

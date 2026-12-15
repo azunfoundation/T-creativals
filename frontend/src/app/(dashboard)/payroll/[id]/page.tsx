@@ -81,8 +81,8 @@ export default function PayrollRunDetailsPage() {
         </div>
       </div>
 
-      <div className="table-container">
-        <table className="table">
+      <div className="data-table-wrap">
+        <table className="data-table">
           <thead>
             <tr>
               <th>Employee</th>

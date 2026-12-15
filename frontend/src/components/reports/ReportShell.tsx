@@ -72,6 +72,8 @@ export default function ReportShell({
           {onExport && (
             <button
               onClick={onExport}
+              disabled={isLoading || !!error}
+              title={isLoading ? 'Wait for the report to finish loading' : 'Download this report as a CSV file'}
               className="btn btn-secondary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', height: '38px' }}
             >
@@ -83,15 +85,19 @@ export default function ReportShell({
 
       {/* Main Content Area */}
       {isLoading ? (
-        <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem' }}>
+        <div role="status" aria-live="polite" style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem' }}>
           <Loader2 size={32} className="text-accent animate-spin" />
-          <p className="text-secondary text-sm" style={{ textAlign: 'center' }}>Aggregating report metrics...</p>
+          <p className="text-secondary text-sm" style={{ textAlign: 'center' }}>Building your report…</p>
         </div>
       ) : error ? (
-        <div className="card" style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '1rem', border: '1px solid var(--danger-subtle)', background: 'var(--danger-subtle)' }}>
+        <div role="alert" className="card" style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '1rem', border: '1px solid var(--danger-subtle)', background: 'var(--danger-subtle)' }}>
           <AlertCircle size={40} className="text-danger" />
-          <h3 className="text-primary font-bold">Failed to load report</h3>
+          <h3 className="text-primary font-bold">We couldn&apos;t load this report</h3>
           <p className="text-secondary text-sm" style={{ maxWidth: '400px' }}>{error}</p>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button className="btn btn-primary" onClick={() => window.location.reload()}>Try again</button>
+            <Link href="/reports" className="btn btn-secondary">Back to reports</Link>
+          </div>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>

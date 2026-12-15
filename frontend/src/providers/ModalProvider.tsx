@@ -18,6 +18,8 @@ interface PromptOptions {
   defaultValue?: string;
   placeholder?: string;
   confirmLabel?: string;
+  /** Block an empty submission (e.g. a mandatory rejection reason). */
+  required?: boolean;
 }
 
 interface ModalContextValue {
@@ -70,6 +72,7 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
           defaultValue={promptState.defaultValue}
           placeholder={promptState.placeholder}
           confirmLabel={promptState.confirmLabel}
+          required={promptState.required}
           onConfirm={(val) => {
             promptState.resolve(val);
             setPromptState(null);

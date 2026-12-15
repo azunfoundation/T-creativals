@@ -75,7 +75,7 @@ export default function KpiCard({ title, value, subtext, icon, accent = 'accent'
       </div>
 
       {/* Value */}
-      <span className="kpi-value" style={{ letterSpacing: '-0.02em' }}>{value}</span>
+      <span className="kpi-value" title={String(value)} style={{ letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>{value}</span>
 
       {/* Subtext / Trend */}
       {(trend || subtext) && (
@@ -84,6 +84,8 @@ export default function KpiCard({ title, value, subtext, icon, accent = 'accent'
             <span
               className={`badge ${isPositive ? 'badge-success' : 'badge-danger'}`}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.625rem', padding: '2px 6px' }}
+              title={`${isPositive ? 'Up' : 'Down'} ${Math.abs(trend.value)}%${trend.label ? ` ${trend.label}` : ''}`}
+              aria-label={`${isPositive ? 'Up' : 'Down'} ${Math.abs(trend.value)} percent${trend.label ? ` ${trend.label}` : ''}`}
             >
               {isPositive ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
               {Math.abs(trend.value)}%

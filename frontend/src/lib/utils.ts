@@ -25,8 +25,10 @@ export function formatCurrency(amount: number | string | null | undefined, curre
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: currencyCode.toUpperCase(),
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
+      // Show paise only when the amount actually has them (1,234.50 no
+      // longer silently displays as 1,235), and then always as two digits.
+      minimumFractionDigits: Number.isInteger(numericAmount) ? 0 : 2,
+      maximumFractionDigits: Number.isInteger(numericAmount) ? 0 : 2,
     }).format(numericAmount);
   } catch {
     return new Intl.NumberFormat('en-IN', {
@@ -94,9 +96,12 @@ export function calculateDuration(startDateStr?: string, endDateStr?: string): s
 }
 
 export function formatRelativeTime(date: string | Date): string {
+  if (!date) return '—';
   const now = new Date();
   const past = new Date(date);
-  const diffMs = now.getTime() - past.getTime();
+  if (isNaN(past.getTime())) return '—';
+  // Clock skew between server and browser must not render "-3m ago".
+  const diffMs = Math.max(0, now.getTime() - past.getTime());
   const diffSecs = Math.floor(diffMs / 1000);
   const diffMins = Math.floor(diffSecs / 60);
   const diffHours = Math.floor(diffMins / 60);
@@ -114,7 +119,8 @@ export function formatRelativeTime(date: string | Date): string {
   return `${diffYears}y ago`;
 }
 
-export function getInitials(name: string): string {
+export function getInitials(name?: string | null): string {
+  if (!name || !name.trim()) return '?';
   return name
     .split(' ')
     .filter(Boolean)

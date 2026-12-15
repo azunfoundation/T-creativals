@@ -62,7 +62,12 @@ const MAPS = {
 export type StatusBadgeKind = keyof typeof MAPS;
 
 export function statusBadgeConfig(kind: StatusBadgeKind, status: string): BadgeConfig {
-  return MAPS[kind][status] || { label: status, className: 'badge-muted' };
+  if (MAPS[kind][status]) return MAPS[kind][status];
+  // Unknown status: show "On Hold", never the raw "on_hold" key.
+  const label = String(status || 'Unknown')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  return { label, className: 'badge-muted' };
 }
 
 export function StatusBadge({ kind, status }: { kind: StatusBadgeKind; status: string }) {

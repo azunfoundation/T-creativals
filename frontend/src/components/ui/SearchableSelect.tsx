@@ -31,6 +31,9 @@ export function SearchableSelect({
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const selectId = useId();
@@ -73,9 +76,53 @@ export function SearchableSelect({
     };
   }, [isOpen]);
 
-  // Handle keyboard shortcuts (Escape key)
+  // Start the highlight on the current choice, and keep it valid while typing.
+  useEffect(() => {
+    if (!isOpen) return;
+    const current = filteredOptions.findIndex((opt) => String(opt.value) === String(value));
+    setActiveIndex(current >= 0 ? current : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, searchQuery]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-opt-index="${activeIndex}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, isOpen]);
+
+  const choose = (optValue: string | number) => {
+    onChange(String(optValue));
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  // Full keyboard support: arrows move, Enter picks, Escape closes.
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!isOpen) {
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !disabled) {
+        e.preventDefault();
+        setIsOpen(true);
+      }
+      return;
+    }
     if (e.key === 'Escape') {
+      // Close only the dropdown — not the dialog this field sits in.
+      e.preventDefault();
+      e.stopPropagation();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((i) => (filteredOptions.length ? (i + 1) % filteredOptions.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((i) => (filteredOptions.length ? (i - 1 + filteredOptions.length) % filteredOptions.length : 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const opt = filteredOptions[activeIndex];
+      if (opt) choose(opt.value);
+    } else if (e.key === 'Tab') {
       setIsOpen(false);
     }
   };
@@ -104,6 +151,7 @@ export function SearchableSelect({
             pointerEvents: 'none',
           }}
           tabIndex={-1}
+          aria-hidden="true"
         />
       )}
 
@@ -111,7 +159,10 @@ export function SearchableSelect({
       <button
         type="button"
         id={selectId}
+        ref={triggerRef}
         disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className="form-input"
         style={{
@@ -142,12 +193,21 @@ export function SearchableSelect({
         </span>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0, marginLeft: '0.5rem' }}>
-          {value && (
+          {value && !disabled && (
             <span
               role="button"
+              tabIndex={0}
+              aria-label="Clear selection"
               onClick={(e) => {
                 e.stopPropagation();
                 onChange('');
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onChange('');
+                }
               }}
               style={{
                 color: 'var(--text-muted)',
@@ -216,6 +276,11 @@ export function SearchableSelect({
               ref={searchInputRef}
               type="text"
               placeholder="Type to search..."
+              aria-label="Search options"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls={`${selectId}-list`}
+              autoComplete="off"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="form-input"
@@ -231,7 +296,9 @@ export function SearchableSelect({
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => { setSearchQuery(''); searchInputRef.current?.focus(); }}
+                aria-label="Clear search"
+                title="Clear search"
                 style={{
                   position: 'absolute',
                   right: '1rem',
@@ -262,12 +329,15 @@ export function SearchableSelect({
               alignItems: 'center',
             }}
           >
-            <span>{searchQuery ? `Found ${filteredOptions.length} matches` : `${options.length} total available`}</span>
-            {searchQuery && <span>Search active</span>}
+            <span role="status">{searchQuery ? `${filteredOptions.length} match${filteredOptions.length === 1 ? '' : 'es'}` : `${options.length} option${options.length === 1 ? '' : 's'}`}</span>
+            <span>↑↓ to move · Enter to select</span>
           </div>
 
           {/* Options Scroll List */}
           <div
+            ref={listRef}
+            id={`${selectId}-list`}
+            role="listbox"
             style={{
               overflowY: 'auto',
               flex: 1,
@@ -283,25 +353,30 @@ export function SearchableSelect({
                   fontSize: '0.8125rem',
                 }}
               >
-                No results matching &quot;{searchQuery}&quot;
+                {options.length === 0 ? 'Nothing to choose from yet.' : <>No results matching &quot;{searchQuery}&quot;</>}
               </div>
             ) : (
-              filteredOptions.map((opt) => {
+              filteredOptions.map((opt, idx) => {
                 const isSelected = String(opt.value) === String(value);
+                const isActive = idx === activeIndex;
 
                 return (
                   <button
                     key={opt.value}
                     type="button"
-                    onClick={() => {
-                      onChange(String(opt.value));
-                      setIsOpen(false);
-                    }}
+                    role="option"
+                    aria-selected={isSelected}
+                    data-opt-index={idx}
+                    tabIndex={-1}
+                    onMouseMove={() => setActiveIndex(idx)}
+                    onClick={() => choose(opt.value)}
                     style={{
                       width: '100%',
                       padding: '0.5rem 0.875rem',
                       textAlign: 'left',
-                      background: isSelected ? 'var(--accent-subtle, rgba(124, 58, 237, 0.1))' : 'transparent',
+                      background: isActive
+                        ? 'var(--surface-hover)'
+                        : isSelected ? 'var(--accent-subtle, rgba(124, 58, 237, 0.1))' : 'transparent',
                       color: isSelected ? 'var(--accent, #7c3aed)' : 'var(--text-primary, #0f172a)',
                       display: 'flex',
                       alignItems: 'center',

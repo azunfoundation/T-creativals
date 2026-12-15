@@ -1653,19 +1653,7 @@ export default function VoiceAgentModal({ isOpen, onClose, conversationId, onNew
             </span>
           </div>
 
-          <a 
-            href="https://creaticals.com/docs/voice-assistant"
-            target="_blank"
-            rel="noreferrer"
-            style={{ 
-              display: 'flex', alignItems: 'center', gap: '0.375rem', 
-              fontSize: '0.8125rem', color: isStark ? '#0891b2' : '#a78bfa', fontWeight: 600, 
-              textDecoration: 'none', transition: 'opacity 0.2s' 
-            }}
-            className="hover-opacity"
-          >
-            Learn how to use JARVIS <ExternalLink size={12} />
-          </a>
+          {/* The old "Learn how to use JARVIS" link pointed at a misspelled, non-Creativals domain and was removed. */}
         </div>
       </div>
 

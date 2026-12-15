@@ -106,7 +106,8 @@ const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 // requirement — any employee may log their own expenses.
 const QUICK_CREATE_ACTIONS = [
   { label: 'New Lead',    icon: Users,        href: '/crm?new=true',      color: '#7c3aed', permissions: ['leads.create'] },
-  { label: 'New Client',  icon: Building2,    href: '/clients',           color: '#2563eb', permissions: ['clients.create'] },
+  { label: 'New Client',  icon: Building2,    href: '/clients?new=true',  color: '#2563eb', permissions: ['clients.create'] },
+  { label: 'New Quote',   icon: FileText,     href: '/quotes/create',     color: '#0891b2', permissions: ['quotes.create'] },
   { label: 'New Project', icon: FolderKanban, href: '/projects?new=true', color: '#059669', permissions: ['projects.create'] },
   { label: 'New Task',    icon: CheckSquare,  href: '/tasks?new=true',    color: '#d97706', permissions: ['tasks.create'] },
   { label: 'New Invoice', icon: Receipt,      href: '/invoices/create',   color: '#dc2626', permissions: ['invoices.create'] },
@@ -120,16 +121,33 @@ const SEGMENT_LABELS: Record<string, string> = {
   timesheets: 'Timesheets', attendance: 'Attendance', expenses: 'Expenses',
   payroll: 'Payroll', reports: 'Reports', ai: 'AI Assistant', users: 'Users',
   roles: 'Roles', settings: 'Settings', new: 'New', edit: 'Edit',
-  departments: 'Departments',
+  departments: 'Departments', credentials: 'Credentials Vault',
+  notifications: 'Notifications', create: 'Create', approvals: 'Approvals',
+  history: 'History', automations: 'Automations', profile: 'Profile',
+  general: 'General', smtp: 'Mail / SMTP', sequences: 'Number Sequences',
+  audits: 'Audit Logs', backups: 'Backups & Recovery',
+  'danger-zone': 'Danger Zone', 'change-password': 'Change Password',
+  pipeline: 'Pipeline', profitability: 'Profitability', revenue: 'Revenue',
+  utilisation: 'Utilisation',
 };
 
+// Record IDs in the URL read as "#42" rather than a bare number, and any
+// other slug is turned into words ("danger-zone" -> "Danger Zone").
+function segmentLabel(seg: string): string {
+  if (SEGMENT_LABELS[seg]) return SEGMENT_LABELS[seg];
+  if (/^\d+$/.test(seg)) return `#${seg}`;
+  return seg.replace(/[-_]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
 function useBreadcrumbs(pathname: string) {
+  return useMemo(() => {
   const segments = pathname.split('/').filter(Boolean);
   return segments.map((seg, i) => ({
-    label: SEGMENT_LABELS[seg] || seg.charAt(0).toUpperCase() + seg.slice(1),
+    label: segmentLabel(seg),
     href: '/' + segments.slice(0, i + 1).join('/'),
     isLast: i === segments.length - 1,
   }));
+  }, [pathname]);
 }
 
 const playChime = () => {
@@ -196,6 +214,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     sales: true, operations: true, finance: true, admin: true,
   });
+  const [isMac, setIsMac] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+
+  // The sidebar remembers how the user left it (collapsed / which groups are
+  // open) instead of resetting on every reload.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('sidebar_collapsed') === 'true') setCollapsed(true);
+      const savedGroups = localStorage.getItem('sidebar_groups');
+      if (savedGroups) setExpandedGroups((prev) => ({ ...prev, ...JSON.parse(savedGroups) }));
+    } catch { /* storage unavailable — defaults are fine */ }
+    setIsMac(/Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent));
+  }, []);
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((prev) => {
+      try { localStorage.setItem('sidebar_collapsed', String(!prev)); } catch { /* ignore */ }
+      return !prev;
+    });
+  }, []);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -268,11 +306,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); setCmdOpen((p) => !p); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmdOpen((p) => !p); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleCollapsed(); }
+      if (e.key === 'Escape') {
+        setUserMenuOpen(false);
+        setQuickCreateOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, []);
+  }, [toggleCollapsed]);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -284,19 +328,54 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const handleLogout = async () => { await logout(); router.replace('/login'); };
+
+  // "New X" actions open a form via ?new=true, which each list page reads
+  // once when it loads. If the user is already on that page a normal client
+  // navigation would do nothing, so load it fresh instead.
+  const goTo = useCallback((href: string) => {
+    const [path, query] = href.split('?');
+    if (query && path === window.location.pathname) window.location.assign(href);
+    else router.push(href);
+  }, [router]);
   const toggleTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
-  const toggleGroup = (id: string) => setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleGroup = (id: string) => setExpandedGroups((prev) => {
+    const next = { ...prev, [id]: prev[id] === false };
+    try { localStorage.setItem('sidebar_groups', JSON.stringify(next)); } catch { /* ignore */ }
+    return next;
+  });
   const breadcrumbs = useBreadcrumbs(pathname);
+  const companyName = settings?.company?.company_name || 'Creativals OS';
+
+  // Browser tab shows where you are (and how many alerts are waiting), so
+  // several open tabs can be told apart.
+  useEffect(() => {
+    const first = breadcrumbs[0]?.label;
+    const last = breadcrumbs[breadcrumbs.length - 1]?.label;
+    const page = !first ? '' : last && last !== first ? `${last} · ${first}` : first;
+    const badge = unreadCount > 0 ? `(${unreadCount > 99 ? '99+' : unreadCount}) ` : '';
+    document.title = `${badge}${page ? `${page} · ` : ''}${companyName}`;
+  }, [breadcrumbs, unreadCount, companyName]);
+
+  // The content pane is its own scroll container, so Next.js cannot reset it:
+  // a new page used to open already scrolled to wherever the last one was.
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+    setMobileMenuOpen(false);
+    setUserMenuOpen(false);
+    setQuickCreateOpen(false);
+  }, [pathname]);
   const sidebarWidth = collapsed ? 'var(--sidebar-collapsed-width)' : 'var(--sidebar-width)';
 
   return (
     <>
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       <div className="app-shell">
 
         {/* Mobile Sidebar Overlay */}
         {mobileMenuOpen && (
           <div
             className="mobile-sidebar-overlay"
+            aria-hidden="true"
             onClick={() => setMobileMenuOpen(false)}
           />
         )}
@@ -304,6 +383,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {/* Sidebar */}
         <aside
           className={cn(mobileMenuOpen && 'mobile-open')}
+          aria-label="Main navigation"
           style={{
             width: sidebarWidth,
             background: 'var(--surface)',
@@ -315,12 +395,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         >
 
           {/* Workspace Header */}
-          <div className="sidebar-workspace">
+          <div className="sidebar-workspace" style={{ cursor: 'default' }}>
+            <Link
+              href="/dashboard"
+              title={`${companyName} — go to dashboard`}
+              aria-label={`${companyName} — go to dashboard`}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', minWidth: 0, flex: 1 }}
+            >
             <div className="workspace-logo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               {settings?.company?.logo_url && !logoImageError ? (
                 <img 
                   src={settings.company.logo_url} 
-                  alt="Logo" 
+                  alt="" 
                   onError={() => setLogoImageError(true)}
                   style={{ width: '100%', height: '100%', objectFit: 'contain' }} 
                 />
@@ -329,13 +415,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
             {!collapsed && (
-              <>
-                <span className="workspace-name">
-                  {settings?.company?.company_name || 'Creativals OS'}
-                </span>
-                <ChevronDown size={13} className="workspace-chevron" />
-              </>
+              <span className="workspace-name">{companyName}</span>
             )}
+            </Link>
             {/* Mobile close button */}
             <button
               className="sidebar-close-btn mobile-only"
@@ -355,10 +437,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               return (
                 <div key={group.id} className="nav-section">
                   {group.label && !collapsed && (
-                    <div
+                    <button
+                      type="button"
                       className="nav-group-header"
                       onClick={() => toggleGroup(group.id)}
-                      role="button"
                       aria-expanded={isExpanded}
                     >
                       <span className="nav-group-label">{group.label}</span>
@@ -366,7 +448,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         size={12}
                         className={cn('nav-group-chevron', isExpanded && 'expanded')}
                       />
-                    </div>
+                    </button>
                   )}
 
                   {(isExpanded || !group.label) && (
@@ -379,6 +461,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                             key={item.href}
                             href={item.href}
                             title={collapsed ? item.label : undefined}
+                            aria-label={collapsed ? item.label : undefined}
+                            aria-current={isActive ? 'page' : undefined}
                             className={cn('nav-item-v2', collapsed && 'collapsed-icon', isActive && 'active')}
                             onClick={() => setMobileMenuOpen(false)}
                           >
@@ -397,9 +481,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {/* Footer */}
           <div className="sidebar-footer">
             {user && (
-              <div
+              <Link
+                href="/settings/profile"
                 className="sidebar-user"
-                title={collapsed ? user.name : undefined}
+                title={collapsed ? `${user.name} — profile` : 'Open your profile'}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <div className="avatar avatar-sm" style={{ flexShrink: 0 }}>
@@ -414,10 +499,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       <div className="sidebar-user-name">{user.name}</div>
                       <div className="sidebar-user-role">{user.roles[0]?.display_name || 'User'}</div>
                     </div>
-                    <ChevronDown size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                    <ChevronRight size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                   </>
                 )}
-              </div>
+              </Link>
             )}
 
             {/* Mobile-only theme toggle */}
@@ -430,13 +515,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className="sidebar-theme-toggle-btn mobile-only"
             >
               {mounted && resolvedTheme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-              <span>Toggle Theme</span>
+              <span>{mounted && resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
             </button>
 
             {/* Collapse button (desktop-only class added) */}
             <button
-              onClick={() => setCollapsed((p) => !p)}
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              onClick={toggleCollapsed}
+              title={`${collapsed ? 'Expand' : 'Collapse'} sidebar (${isMac ? '⌘' : 'Ctrl+'}B)`}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!collapsed}
               className="sidebar-collapse-btn desktop-only"
             >
               {collapsed ? <ChevronRight size={14} /> : <><ChevronLeft size={14} /><span>Collapse</span></>}
@@ -454,22 +541,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <button
               className="topbar-mobile-menu-btn mobile-only"
               onClick={() => setMobileMenuOpen(true)}
-              title="Open Menu"
-              aria-label="Open Menu"
+              title="Open menu"
+              aria-label="Open menu"
+              aria-expanded={mobileMenuOpen}
             >
               <Menu size={16} />
             </button>
 
             {/* Breadcrumb */}
             <nav className="topbar-breadcrumb" aria-label="Breadcrumb">
-              <Link href="/dashboard" className="topbar-breadcrumb-item" title="Home" onClick={() => setMobileMenuOpen(false)}>
+              <Link href="/dashboard" className="topbar-breadcrumb-item" title="Home" aria-label="Home" onClick={() => setMobileMenuOpen(false)}>
                 <Home size={13} />
               </Link>
               {breadcrumbs.map((crumb) => (
                 <span key={crumb.href} style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
                   <ChevronRight size={11} style={{ color: 'var(--border)' }} />
                   {crumb.isLast
-                    ? <span className="topbar-breadcrumb-item current">{crumb.label}</span>
+                    ? <span className="topbar-breadcrumb-item current" aria-current="page" title={crumb.label}>{crumb.label}</span>
                     : <Link href={crumb.href} className="topbar-breadcrumb-item" onClick={() => setMobileMenuOpen(false)}>{crumb.label}</Link>
                   }
                 </span>
@@ -483,11 +571,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               id="cmd-palette-trigger"
               className="topbar-search"
               onClick={() => setCmdOpen(true)}
-              title="Search (Ctrl+K)"
+              title={`Search (${isMac ? '⌘' : 'Ctrl+'}K)`}
+              aria-label="Search pages and actions"
+              aria-haspopup="dialog"
             >
               <Search size={14} />
-              <span className="topbar-search-label">Search anything...</span>
-              <kbd className="topbar-kbd">?K</kbd>
+              <span className="topbar-search-label">Search pages and actions…</span>
+              <kbd className="topbar-kbd">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
             </button>
 
             <div className="topbar-spacer" />
@@ -504,13 +594,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   id="quick-create-trigger"
                   className="quick-create-btn"
                   onClick={() => setQuickCreateOpen((p) => !p)}
+                  aria-label="Create new"
+                  aria-haspopup="menu"
+                  aria-expanded={quickCreateOpen}
                 >
                   <Plus size={14} strokeWidth={2.5} />
                   <span>New</span>
                   <ChevronDown size={12} />
                 </button>
                 {quickCreateOpen && (
-                  <div className="quick-create-menu">
+                  <div className="quick-create-menu" role="menu">
                     <div className="quick-create-section-label">Create New</div>
                     {QUICK_CREATE_ACTIONS.filter((action) => hasPermission(action.permissions)).map((action) => {
                       const Icon = action.icon;
@@ -519,7 +612,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                           key={action.href}
                           href={action.href}
                           className="quick-create-item"
-                          onClick={() => setQuickCreateOpen(false)}
+                          role="menuitem"
+                          onClick={(e) => {
+                            setQuickCreateOpen(false);
+                            if (action.href.includes('?') && action.href.split('?')[0] === pathname) {
+                              e.preventDefault();
+                              goTo(action.href);
+                            }
+                          }}
                         >
                           <span style={{
                             width: 24, height: 24, borderRadius: 6,
@@ -539,11 +639,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
               {/* AI */}
               {aiEnabled && (
-                <Link href="/ai">
-                  <button className="topbar-ai-btn" title="AI Assistant">
-                    <Sparkles size={13} />
-                    <span>AI</span>
-                  </button>
+                <Link href="/ai" className="topbar-ai-btn" title="AI Assistant" aria-label="AI Assistant">
+                  <Sparkles size={13} />
+                  <span>AI</span>
                 </Link>
               )}
 
@@ -552,6 +650,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 id="theme-toggle"
                 onClick={toggleTheme}
                 title={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
+                aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
                 className="topbar-icon-btn"
               >
                 {mounted && resolvedTheme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -563,6 +662,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setAlertsOpen(true)}
                 className="topbar-icon-btn"
                 title={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+                aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+                aria-haspopup="dialog"
               >
                 <Bell size={16} />
                 {unreadCount > 0 && (
@@ -580,10 +681,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   id="user-menu-trigger"
                   className="topbar-user-btn"
                   onClick={() => setUserMenuOpen((p) => !p)}
+                  aria-label="Account menu"
+                  aria-haspopup="menu"
+                  aria-expanded={userMenuOpen}
                 >
                   <div className="avatar avatar-sm">
                     {user?.avatar_url
-                      ? <img src={user.avatar_url} alt={user?.name} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                      ? <img src={user.avatar_url} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
                       : getInitials(user?.name || 'U')
                     }
                   </div>
@@ -592,7 +696,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </button>
 
                 {userMenuOpen && (
-                  <div className="topbar-user-menu">
+                  <div className="topbar-user-menu" role="menu">
                     <div className="topbar-user-menu-header">
                       <div className="topbar-user-menu-name">{user?.name}</div>
                       <div className="topbar-user-menu-email">{user?.email}</div>
@@ -625,7 +729,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main className="page-content">{children}</main>
+          <main id="main-content" ref={mainRef} tabIndex={-1} className="page-content" style={{ outline: 'none' }}>{children}</main>
         </div>
       </div>
 
@@ -634,8 +738,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <CommandPaletteV2
           navItems={visibleNavItems}
           onClose={() => setCmdOpen(false)}
-          onNavigate={(href) => { setCmdOpen(false); router.push(href); }}
+          onNavigate={(href) => { setCmdOpen(false); goTo(href); }}
           hasPermission={hasPermission}
+          onToggleTheme={() => { toggleTheme(); setCmdOpen(false); }}
+          themeLabel={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          onSignOut={() => { setCmdOpen(false); handleLogout(); }}
         />
       )}
 
@@ -648,103 +755,173 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 // -- Premium Command Palette V2 ------------------------------------
+interface CmdEntry {
+  key: string;
+  group: 'Navigation' | 'Quick Actions' | 'Commands';
+  label: string;
+  desc?: string;
+  icon: React.ElementType;
+  run: () => void;
+}
+
 function CommandPaletteV2({
   navItems,
   onClose,
   onNavigate,
   hasPermission,
+  onToggleTheme,
+  themeLabel,
+  onSignOut,
 }: {
   navItems: NavItem[];
   onClose: () => void;
   onNavigate: (href: string) => void;
   hasPermission: (permissions?: string[]) => boolean;
+  onToggleTheme: () => void;
+  themeLabel: string;
+  onSignOut: () => void;
 }) {
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
     inputRef.current?.focus();
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [onClose]);
+    return () => {
+      if (previous && document.contains(previous)) previous.focus();
+    };
+  }, []);
 
   const QUICK_ACTIONS_CMD = [
     { label: 'New Lead',    desc: 'Create a CRM lead',   href: '/crm?new=true',      icon: Users,        permissions: ['leads.create'] },
+    { label: 'New Client',  desc: 'Add a client account', href: '/clients?new=true', icon: Building2,    permissions: ['clients.create'] },
+    { label: 'New Quote',   desc: 'Draft a quote',       href: '/quotes/create',     icon: FileText,     permissions: ['quotes.create'] },
     { label: 'New Invoice', desc: 'Create an invoice',   href: '/invoices/create',   icon: Receipt,      permissions: ['invoices.create'] },
     { label: 'New Project', desc: 'Start a new project', href: '/projects?new=true', icon: FolderKanban, permissions: ['projects.create'] },
     { label: 'New Task',    desc: 'Add a task',          href: '/tasks?new=true',    icon: CheckSquare,  permissions: ['tasks.create'] },
     { label: 'New Expense', desc: 'Log an expense',      href: '/expenses?new=true', icon: CreditCard,   permissions: undefined as string[] | undefined },
   ];
 
-  const filteredNav = navItems.filter((n) => n.label.toLowerCase().includes(query.toLowerCase()));
-  const filteredActions = QUICK_ACTIONS_CMD
-    .filter((a) => hasPermission(a.permissions))
-    .filter((a) =>
-      a.label.toLowerCase().includes(query.toLowerCase()) || a.desc.toLowerCase().includes(query.toLowerCase())
-    );
-  const hasResults = filteredNav.length > 0 || filteredActions.length > 0;
+  const q = query.trim().toLowerCase();
+  const matches = (...texts: (string | undefined)[]) => !q || texts.some((t) => t?.toLowerCase().includes(q));
+
+  const entries: CmdEntry[] = [
+    ...navItems
+      .filter((n) => matches(n.label))
+      .map((n): CmdEntry => ({ key: `nav:${n.href}`, group: 'Navigation', label: n.label, icon: n.icon, run: () => onNavigate(n.href) })),
+    ...QUICK_ACTIONS_CMD
+      .filter((a) => hasPermission(a.permissions) && matches(a.label, a.desc))
+      .map((a): CmdEntry => ({ key: `act:${a.href}`, group: 'Quick Actions', label: a.label, desc: a.desc, icon: a.icon, run: () => onNavigate(a.href) })),
+    ...([
+      { key: 'cmd:theme', group: 'Commands', label: themeLabel, desc: 'Change the colour theme', icon: Sun, run: onToggleTheme },
+      { key: 'cmd:profile', group: 'Commands', label: 'Profile & Account', desc: 'Your details and password', icon: User, run: () => onNavigate('/settings/profile') },
+      { key: 'cmd:signout', group: 'Commands', label: 'Sign Out', desc: 'End this session', icon: LogOut, run: onSignOut },
+    ] as CmdEntry[]).filter((c) => matches(c.label, c.desc)),
+  ];
+
+  // Keep the highlighted row valid as the result list changes.
+  useEffect(() => { setActiveIndex(0); }, [query]);
+  useEffect(() => {
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-cmd-index="${activeIndex}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((i) => (entries.length ? (i + 1) % entries.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((i) => (entries.length ? (i - 1 + entries.length) % entries.length : 0));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setActiveIndex(Math.max(0, entries.length - 1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      entries[activeIndex]?.run();
+    }
+  };
+
+  let lastGroup = '';
 
   return (
     <div className="cmdk-overlay" onClick={onClose}>
-      <div className="cmdk-modal-v2" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="cmdk-modal-v2"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search pages and actions"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={onKeyDown}
+      >
         <div className="cmdk-search-row">
           <Command size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search pages, actions, people..."
+            placeholder="Search pages and actions…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="cmdk-search-input"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cmdk-results"
+            aria-activedescendant={entries[activeIndex] ? `cmdk-opt-${activeIndex}` : undefined}
+            aria-label="Search pages and actions"
+            autoComplete="off"
+            spellCheck={false}
           />
           <kbd className="topbar-kbd">ESC</kbd>
         </div>
 
-        <div className="cmdk-results">
-          {!hasResults && (
+        <div className="cmdk-results" id="cmdk-results" role="listbox" ref={listRef}>
+          {entries.length === 0 && (
             <div className="cmdk-empty">
-              {query ? `No results for "${query}"` : 'Start typing to search...'}
+              No pages or actions match &ldquo;{query}&rdquo;. Try a shorter word.
             </div>
           )}
-          {filteredNav.length > 0 && (
-            <div>
-              <div className="cmdk-group-label">Navigation</div>
-              {filteredNav.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button key={item.href} className="cmdk-item" onClick={() => onNavigate(item.href)}>
-                    <span className="cmdk-item-icon"><Icon size={14} /></span>
-                    <span className="cmdk-item-label">{item.label}</span>
-                    <ArrowRight size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {filteredActions.length > 0 && (
-            <div>
-              <div className="cmdk-group-label">Quick Actions</div>
-              {filteredActions.map((action) => {
-                const Icon = action.icon;
-                return (
-                  <button key={action.href} className="cmdk-item" onClick={() => onNavigate(action.href)}>
-                    <span className="cmdk-item-icon"><Icon size={14} /></span>
-                    <span className="cmdk-item-label">
-                      {action.label}
-                      <div className="cmdk-item-desc">{action.desc}</div>
-                    </span>
-                    <ArrowRight size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          {entries.map((entry, idx) => {
+            const Icon = entry.icon;
+            const showGroup = entry.group !== lastGroup;
+            lastGroup = entry.group;
+            return (
+              <div key={entry.key}>
+                {showGroup && <div className="cmdk-group-label">{entry.group}</div>}
+                <button
+                  type="button"
+                  id={`cmdk-opt-${idx}`}
+                  data-cmd-index={idx}
+                  role="option"
+                  aria-selected={idx === activeIndex}
+                  tabIndex={-1}
+                  className={cn('cmdk-item', idx === activeIndex && 'active')}
+                  onMouseMove={() => setActiveIndex(idx)}
+                  onClick={entry.run}
+                >
+                  <span className="cmdk-item-icon"><Icon size={14} /></span>
+                  <span className="cmdk-item-label">
+                    {entry.label}
+                    {entry.desc && <span className="cmdk-item-desc" style={{ display: 'block' }}>{entry.desc}</span>}
+                  </span>
+                  <ArrowRight size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                </button>
+              </div>
+            );
+          })}
         </div>
 
         <div className="cmdk-footer">
-          <span className="cmdk-footer-hint"><kbd className="topbar-kbd">??</kbd> Navigate</span>
-          <span className="cmdk-footer-hint"><kbd className="topbar-kbd">?</kbd> Open</span>
+          <span className="cmdk-footer-hint"><kbd className="topbar-kbd">↑↓</kbd> Navigate</span>
+          <span className="cmdk-footer-hint"><kbd className="topbar-kbd">↵</kbd> Open</span>
           <span className="cmdk-footer-hint"><kbd className="topbar-kbd">ESC</kbd> Close</span>
         </div>
       </div>

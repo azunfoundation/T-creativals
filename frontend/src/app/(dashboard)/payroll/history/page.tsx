@@ -6,6 +6,7 @@ import { Download } from 'lucide-react';
 import { HelpIcon } from '@/components/ui/HelpIcon';
 import { HowToUseGuide } from '@/components/ui/HowToUseGuide';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { SkeletonTable } from '@/components/ui/Skeleton';
 import { payroll as payrollApi } from '@/lib/api';
 import { formatCurrency } from '@/lib/utils';
 
@@ -68,15 +69,18 @@ export default function MyPayslipsPage() {
       </div>
 
       {isError ? (
-        <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--danger)' }}>Couldn't load your payslip history. Try refreshing.</div>
+        <div role="alert" style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--danger)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
+          Couldn&apos;t load your payslip history.
+          <button className="btn btn-secondary btn-sm" onClick={() => window.location.reload()}>Try again</button>
+        </div>
       ) : (
-        <div className="table-container">
+        <div className="data-table-wrap">
           {isLoading ? (
-            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading...</div>
+            <SkeletonTable rows={5} cols={4} />
           ) : items.length === 0 ? (
             <EmptyState title="No payslips yet" description="Once a payroll run covering you is approved, it will appear here with a downloadable PDF." />
           ) : (
-            <table className="table">
+            <table className="data-table">
               <thead>
                 <tr>
                   <th>Period</th>
