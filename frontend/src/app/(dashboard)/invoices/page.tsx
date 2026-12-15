@@ -265,6 +265,11 @@ export default function InvoicesDashboard() {
   };
 
   // Status badges come from the shared map (components/ui/StatusBadge).
+  const daysLate = (due: string) => {
+    const days = Math.floor((Date.now() - new Date(due).getTime()) / 86400000);
+    return days <= 0 ? 'Due today' : `${days} ${days === 1 ? 'day' : 'days'} late`;
+  };
+
   const getStatusBadge = (status: Invoice['status']) => <StatusBadge kind="invoice" status={status} />;
 
   return (
@@ -275,7 +280,7 @@ export default function InvoicesDashboard() {
         <div>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Receipt className="text-accent" size={24} />
-            Invoices & Billing
+            Invoices
             <HelpIcon title="Invoices" content={{
               what: 'An invoice is the official bill you send a client for agreed work. This page lists all invoices and the payments recorded against them.',
               why: 'It is the single place to see what has been billed, what has been collected, and which clients still owe money.',
@@ -283,13 +288,13 @@ export default function InvoicesDashboard() {
             }} />
           </h1>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-            Issue client invoices, track collection schedules, record transactions, and analyze aging receivables.
+            Bill clients, record payments and see who still owes you.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <HowToUseGuide moduleKey="invoices" title="How to Use" content={INVOICES_HOWTO} />
           <Link href="/invoices/create" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Plus size={16} /> Create Invoice
+            <Plus size={16} /> New invoice
           </Link>
         </div>
       </div>
@@ -300,7 +305,7 @@ export default function InvoicesDashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <span className="kpi-label" style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                TOTAL INVOICED
+                Total invoiced
               </span>
               <span className="kpi-value" style={{ display: 'block', marginTop: '0.25rem', marginBottom: '0.25rem' }}>{formatCurrency(totalInvoiced)}</span>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -322,7 +327,7 @@ export default function InvoicesDashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <span className="kpi-label" style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                PAYMENTS COLLECTED
+                Payments collected
               </span>
               <span className="kpi-value" style={{ display: 'block', marginTop: '0.25rem', marginBottom: '0.25rem' }}>{formatCurrency(totalCollected)}</span>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -344,7 +349,7 @@ export default function InvoicesDashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <span className="kpi-label" style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                OUTSTANDING BALANCE
+                Outstanding balance
               </span>
               <span className="kpi-value" style={{ display: 'block', marginTop: '0.25rem', marginBottom: '0.25rem' }}>{formatCurrency(totalOutstanding)}</span>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -366,7 +371,7 @@ export default function InvoicesDashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <span className="kpi-label" style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                OVERDUE RECEIVABLES
+                Overdue
               </span>
               <span className="kpi-value text-danger" style={{ display: 'block', marginTop: '0.25rem', marginBottom: '0.25rem' }}>{formatCurrency(totalOverdue)}</span>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -401,7 +406,7 @@ export default function InvoicesDashboard() {
               transition: 'all var(--transition-fast)'
             }}
           >
-            Invoices List
+            Invoices
           </button>
           <button
             onClick={() => setActiveTab('payments')}
@@ -416,7 +421,7 @@ export default function InvoicesDashboard() {
               transition: 'all var(--transition-fast)'
             }}
           >
-            Collection Log History
+            Payments received
           </button>
         </div>
 
@@ -436,11 +441,12 @@ export default function InvoicesDashboard() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {/* Filters Row */}
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ position: 'relative', width: '320px' }}>
+            <div style={{ position: 'relative', width: 'min(360px, 100%)' }}>
               <Search size={16} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 type="text"
-                placeholder="Search by invoice #, client, or title..."
+                placeholder="Find a client or invoice"
+                aria-label="Find a client or invoice"
                 value={searchQuery ?? ''}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="form-input"
@@ -448,31 +454,35 @@ export default function InvoicesDashboard() {
               />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '0.25rem 0.75rem', backgroundColor: 'var(--surface)', gap: '0.5rem', cursor: 'pointer', height: '36px' }}>
-                <Calendar size={14} className="text-muted" />
-                <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>All Time</span>
-                <ChevronDown size={14} className="text-muted" style={{ marginLeft: '0.25rem' }} />
-              </div>
+          </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '0.125rem 0.5rem', backgroundColor: 'var(--surface)', height: '36px' }}>
-                <select
-                  value={statusFilter ?? ''}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  style={{ background: 'transparent', border: 'none', outline: 'none', fontSize: '0.875rem', fontWeight: 500, padding: '0.25rem', width: '130px', cursor: 'pointer', appearance: 'none' }}
+          {/* Status chips: one tap to filter, with a live count on each */}
+          <div className="seg" role="tablist" aria-label="Filter invoices by status">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === 'all'}
+              className={`seg-item${statusFilter === 'all' ? ' active' : ''}`}
+              onClick={() => setStatusFilter('all')}
+            >
+              All <span className="seg-count">{allInvoices.length}</span>
+            </button>
+            {INVOICE_STATUSES.map((s) => {
+              const count = allInvoices.filter((inv) => inv.status === s.value).length;
+              if (count === 0 && statusFilter !== s.value) return null;
+              return (
+                <button
+                  key={s.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={statusFilter === s.value}
+                  className={`seg-item${statusFilter === s.value ? ' active' : ''}`}
+                  onClick={() => setStatusFilter(s.value)}
                 >
-                  <option value="all">All Invoices</option>
-                  {INVOICE_STATUSES.map((s) => (
-                    <option key={s.value} value={s.value}>{s.label}</option>
-                  ))}
-                </select>
-                <ChevronDown size={14} className="text-muted" />
-              </div>
-
-              <button className="btn btn-secondary btn-icon" style={{ borderRadius: 'var(--radius-md)', height: '36px', width: '36px' }}>
-                <Filter size={16} />
-              </button>
-            </div>
+                  {s.label} <span className="seg-count">{count}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Table View */}
@@ -544,6 +554,9 @@ export default function InvoicesDashboard() {
                             </td>
                             <td style={{ padding: '1rem', fontSize: '0.8125rem', color: isOverdue ? 'var(--danger)' : 'var(--text-secondary)', fontWeight: isOverdue ? 600 : 400 }}>
                               {formatDate(inv.due_date)}
+                              {isOverdue && !isPaid && (
+                                <div style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 2 }}>{daysLate(inv.due_date)}</div>
+                              )}
                             </td>
                             <td style={{ padding: '1rem' }}>
                               {getStatusBadge(inv.status)}

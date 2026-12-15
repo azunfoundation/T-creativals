@@ -415,7 +415,7 @@ export default function ProjectsPage() {
                 <Briefcase size={18} style={{ color: 'var(--accent)' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>TOTAL PROJECTS</span>
+                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>Total projects</span>
                 <span className="kpi-value" style={{ marginTop: '0.25rem' }}>{totalProjectsCount}</span>
                 <span style={{ color: 'var(--text-secondary)' }}>All Projects</span>
               </div>
@@ -459,7 +459,7 @@ export default function ProjectsPage() {
                 <Rocket size={18} style={{ color: 'var(--accent)' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>ACTIVE PROJECTS</span>
+                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>Active projects</span>
                 <span className="kpi-value" style={{ marginTop: '0.25rem', color: 'var(--accent)' }}>{activeCount}</span>
                 <span style={{ color: 'var(--text-secondary)' }}>Ongoing</span>
               </div>
@@ -496,7 +496,7 @@ export default function ProjectsPage() {
                 <Check size={18} style={{ color: 'var(--success)' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>COMPLETED PROJECTS</span>
+                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>Completed projects</span>
                 <span className="kpi-value" style={{ marginTop: '0.25rem', color: 'var(--success)' }}>{completedCount}</span>
                 <span style={{ color: 'var(--text-secondary)' }}>Delivered</span>
               </div>
@@ -534,7 +534,7 @@ export default function ProjectsPage() {
                 <span style={{ fontWeight: 700, color: 'var(--warning)' }}>₹</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>TOTAL BUDGET</span>
+                <span className="kpi-label" style={{ color: 'var(--text-muted)' }}>Total budget</span>
                 <span className="kpi-value" style={{ marginTop: '0.25rem' }}>{formatCurrency(totalBudgetVal)}</span>
                 <span style={{ color: 'var(--text-secondary)' }}>Portfolio Value</span>
               </div>

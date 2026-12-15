@@ -11,7 +11,7 @@ import {
   Search, Bell, Sun, Moon, LogOut, User, ChevronDown,
   UserCog, ShieldCheck, Sparkles, Briefcase,
   DollarSign, Shield, Plus,
-  Zap, Home, ArrowRight, Command, Menu, X, KeyRound,
+  Zap, Home, ArrowRight, Command, KeyRound, Wallet, Heart,
 } from 'lucide-react';
 import { cn, getInitials } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
@@ -20,7 +20,9 @@ import { alerts as alertsApi, platformSettings as settingsApi, SystemSettings } 
 import AlertsDrawer from './AlertsDrawer';
 import { StickyProjectSwitcher } from './StickyProjectSwitcher';
 
-// -- Navigation Groups ---------------------------------------------
+// -- Navigation ------------------------------------------------------
+// Five areas across the top; each area's pages show as one row of tabs
+// underneath. This replaces the old 20-link sidebar.
 interface NavItem {
   label: string;
   icon: React.ElementType;
@@ -28,75 +30,82 @@ interface NavItem {
   permissions?: string[];
   aiFlag?: boolean;
   founderOnly?: boolean;
+  /** Extra words the command palette should match (old names, synonyms). */
+  keywords?: string;
 }
 
-interface NavGroup {
+interface NavArea {
   id: string;
-  label: string | null;
-  icon?: React.ElementType;
+  label: string;
+  icon: React.ElementType;
   items: NavItem[];
+  /** Routes that belong to this area but have no tab of their own. */
+  also?: string[];
 }
 
-const NAV_GROUPS: NavGroup[] = [
+const NAV_AREAS: NavArea[] = [
   {
-    id: 'main',
-    label: null,
+    id: 'home',
+    label: 'Home',
+    icon: Home,
     items: [
-      { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
-      { label: 'Credentials Vault', icon: KeyRound, href: '/credentials', founderOnly: true },
+      { label: 'Home', icon: LayoutDashboard, href: '/dashboard', keywords: 'dashboard overview today' },
     ],
+    also: ['/ai', '/notifications'],
   },
   {
     id: 'sales',
     label: 'Sales',
+    icon: Users,
     items: [
-      { label: 'CRM / Leads', icon: Users,      href: '/crm',      permissions: ['leads.view'] },
-      { label: 'Clients',     icon: Building2,  href: '/clients',  permissions: ['clients.view'] },
-      { label: 'Quotes',      icon: FileText,   href: '/quotes',   permissions: ['quotes.view'] },
-      { label: 'Invoices',    icon: Receipt,    href: '/invoices', permissions: ['invoices.view'] },
+      { label: 'Leads',    icon: Users,     href: '/crm',      permissions: ['leads.view'],    keywords: 'crm pipeline' },
+      { label: 'Clients',  icon: Building2, href: '/clients',  permissions: ['clients.view'] },
+      { label: 'Quotes',   icon: FileText,  href: '/quotes',   permissions: ['quotes.view'],   keywords: 'proposals estimates' },
+      { label: 'Services', icon: Package,   href: '/services', permissions: ['services.view'], keywords: 'catalog packages' },
     ],
   },
   {
-    id: 'operations',
-    label: 'Operations',
+    id: 'projects',
+    label: 'Projects',
+    icon: FolderKanban,
     items: [
-      { label: 'Services',   icon: Package,      href: '/services',   permissions: ['services.view'] },
       { label: 'Projects',   icon: FolderKanban, href: '/projects',   permissions: ['projects.view'] },
       { label: 'Tasks',      icon: CheckSquare,  href: '/tasks',      permissions: ['tasks.view'] },
-      { label: 'Timesheets', icon: Clock,        href: '/timesheets', permissions: ['timesheets.view'] },
-      { label: 'Attendance', icon: Calendar,     href: '/attendance' },
+      { label: 'Timesheets', icon: Clock,        href: '/timesheets', permissions: ['timesheets.view'], keywords: 'hours time' },
     ],
   },
   {
-    id: 'finance',
-    label: 'Finance',
+    id: 'money',
+    label: 'Money',
+    icon: Wallet,
     items: [
+      { label: 'Invoices', icon: Receipt,    href: '/invoices', permissions: ['invoices.view'], keywords: 'billing payments' },
       { label: 'Expenses', icon: CreditCard, href: '/expenses', permissions: ['expenses.view'] },
-      { label: 'Payroll',  icon: Banknote,   href: '/payroll',  permissions: ['payroll.view'] },
-      { label: 'Reports',  icon: BarChart3,  href: '/reports',  permissions: ['reports.view'] },
+      { label: 'Payroll',  icon: Banknote,   href: '/payroll',  permissions: ['payroll.view'],  keywords: 'salary payslips' },
+      { label: 'Reports',  icon: BarChart3,  href: '/reports',  permissions: ['reports.view'],  keywords: 'finance analytics' },
     ],
   },
   {
-    id: 'admin',
-    label: 'Administration',
+    id: 'team',
+    label: 'Team',
+    icon: Heart,
     items: [
-      { label: 'Users',       icon: UserCog,     href: '/users',       permissions: ['users.view'] },
-      { label: 'Roles',       icon: ShieldCheck, href: '/roles',       permissions: ['roles.view'] },
+      { label: 'People',      icon: UserCog,     href: '/users',       permissions: ['users.view'],       keywords: 'users staff employees' },
+      { label: 'Attendance',  icon: Calendar,    href: '/attendance' },
       { label: 'Departments', icon: Building2,   href: '/departments', permissions: ['departments.view'] },
-      { label: 'Settings',    icon: Settings,    href: '/settings' },
-    ],
-  },
-  {
-    id: 'ai',
-    label: null,
-    items: [
-      { label: 'AI Assistant', icon: Sparkles, href: '/ai', aiFlag: true },
+      { label: 'Roles',       icon: ShieldCheck, href: '/roles',       permissions: ['roles.view'],       keywords: 'permissions access' },
+      { label: 'Vault',       icon: KeyRound,    href: '/credentials', founderOnly: true,                 keywords: 'credentials passwords' },
+      { label: 'Settings',    icon: Settings,    href: '/settings',                                       keywords: 'workspace configuration' },
     ],
   },
 ];
 
-// Flat list for command palette
-const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+const AI_NAV_ITEM: NavItem = { label: 'AI Assistant', icon: Sparkles, href: '/ai', aiFlag: true, keywords: 'ask jarvis' };
+
+// Flat list for the command palette
+const ALL_NAV_ITEMS: NavItem[] = [...NAV_AREAS.flatMap((a) => a.items), AI_NAV_ITEM];
+
+const isUnder = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + '/');
 
 // Quick create actions
 // NOTE: /xxx/new routes do not exist — list pages open their create modal via
@@ -116,7 +125,7 @@ const QUICK_CREATE_ACTIONS = [
 
 // Breadcrumb segment label map
 const SEGMENT_LABELS: Record<string, string> = {
-  dashboard: 'Dashboard', crm: 'CRM', clients: 'Clients', services: 'Services',
+  dashboard: 'Home', crm: 'Leads', clients: 'Clients', services: 'Services',
   quotes: 'Quotes', invoices: 'Invoices', projects: 'Projects', tasks: 'Tasks',
   timesheets: 'Timesheets', attendance: 'Attendance', expenses: 'Expenses',
   payroll: 'Payroll', reports: 'Reports', ai: 'AI Assistant', users: 'Users',
@@ -209,30 +218,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     [isNavItemVisible]
   );
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    sales: true, operations: true, finance: true, admin: true,
-  });
   const [isMac, setIsMac] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
 
-  // The sidebar remembers how the user left it (collapsed / which groups are
-  // open) instead of resetting on every reload.
   useEffect(() => {
-    try {
-      if (localStorage.getItem('sidebar_collapsed') === 'true') setCollapsed(true);
-      const savedGroups = localStorage.getItem('sidebar_groups');
-      if (savedGroups) setExpandedGroups((prev) => ({ ...prev, ...JSON.parse(savedGroups) }));
-    } catch { /* storage unavailable — defaults are fine */ }
     setIsMac(/Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent));
-  }, []);
-
-  const toggleCollapsed = useCallback(() => {
-    setCollapsed((prev) => {
-      try { localStorage.setItem('sidebar_collapsed', String(!prev)); } catch { /* ignore */ }
-      return !prev;
-    });
   }, []);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -307,16 +297,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmdOpen((p) => !p); }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleCollapsed(); }
       if (e.key === 'Escape') {
         setUserMenuOpen(false);
         setQuickCreateOpen(false);
-        setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [toggleCollapsed]);
+  }, []);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -338,11 +326,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     else router.push(href);
   }, [router]);
   const toggleTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
-  const toggleGroup = (id: string) => setExpandedGroups((prev) => {
-    const next = { ...prev, [id]: prev[id] === false };
-    try { localStorage.setItem('sidebar_groups', JSON.stringify(next)); } catch { /* ignore */ }
-    return next;
-  });
   const breadcrumbs = useBreadcrumbs(pathname);
   const companyName = settings?.company?.company_name || 'Creativals OS';
 
@@ -360,378 +343,272 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // a new page used to open already scrolled to wherever the last one was.
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
-    setMobileMenuOpen(false);
     setUserMenuOpen(false);
     setQuickCreateOpen(false);
   }, [pathname]);
-  const sidebarWidth = collapsed ? 'var(--sidebar-collapsed-width)' : 'var(--sidebar-width)';
+
+  // Which areas this person can see, and which one the current page is in.
+  const areas = useMemo(
+    () => NAV_AREAS
+      .map((area) => ({ ...area, items: area.items.filter(isNavItemVisible) }))
+      .filter((area) => area.items.length > 0),
+    [isNavItemVisible]
+  );
+  const activeArea = useMemo(
+    () => areas.find((area) =>
+      area.items.some((item) => isUnder(pathname, item.href)) ||
+      (area.also || []).some((href) => isUnder(pathname, href))
+    ),
+    [areas, pathname]
+  );
+  const subItems = activeArea && activeArea.items.length > 1 ? activeArea.items : [];
+  const isDark = mounted && resolvedTheme === 'dark';
 
   return (
     <>
       <a href="#main-content" className="skip-link">Skip to main content</a>
-      <div className="app-shell">
+      <div className="shell">
 
-        {/* Mobile Sidebar Overlay */}
-        {mobileMenuOpen && (
-          <div
-            className="mobile-sidebar-overlay"
-            aria-hidden="true"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-        )}
-
-        {/* Sidebar */}
-        <aside
-          className={cn(mobileMenuOpen && 'mobile-open')}
-          aria-label="Main navigation"
-          style={{
-            width: sidebarWidth,
-            background: 'var(--surface)',
-            borderRight: '1px solid var(--border)',
-            display: 'flex', flexDirection: 'column',
-            flexShrink: 0, overflow: 'hidden',
-            transition: 'width 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-          }}
-        >
-
-          {/* Workspace Header */}
-          <div className="sidebar-workspace" style={{ cursor: 'default' }}>
-            <Link
-              href="/dashboard"
-              title={`${companyName} — go to dashboard`}
-              aria-label={`${companyName} — go to dashboard`}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', minWidth: 0, flex: 1 }}
-            >
-            <div className="workspace-logo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        {/* Top bar */}
+        <header className="tnav">
+          <Link href="/dashboard" className="tnav-brand" aria-label={`${companyName} — go to Home`}>
+            <span className="tnav-logo">
               {settings?.company?.logo_url && !logoImageError ? (
-                <img 
-                  src={settings.company.logo_url} 
-                  alt="" 
+                <img
+                  src={settings.company.logo_url}
+                  alt=""
                   onError={() => setLogoImageError(true)}
-                  style={{ width: '100%', height: '100%', objectFit: 'contain' }} 
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                 />
               ) : (
-                <Zap size={13} color="#fff" strokeWidth={2.5} />
+                <Zap size={16} color="#fff" strokeWidth={2.5} />
               )}
-            </div>
-            {!collapsed && (
-              <span className="workspace-name">{companyName}</span>
-            )}
-            </Link>
-            {/* Mobile close button */}
-            <button
-              className="sidebar-close-btn mobile-only"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Close menu"
-            >
-              <X size={15} />
-            </button>
-          </div>
+            </span>
+            <span className="tnav-brand-name">{companyName}</span>
+          </Link>
 
-          {/* Nav */}
-          <nav className="sidebar-nav">
-            {NAV_GROUPS.filter((group) => group.items.some(isNavItemVisible)).map((group) => {
-              const visibleItems = group.items.filter(isNavItemVisible);
-              const isExpanded = group.label ? (expandedGroups[group.id] !== false) : true;
-
+          <nav className="tnav-pills" aria-label="Main navigation">
+            {areas.map((area) => {
+              const Icon = area.icon;
+              const active = activeArea?.id === area.id;
               return (
-                <div key={group.id} className="nav-section">
-                  {group.label && !collapsed && (
-                    <button
-                      type="button"
-                      className="nav-group-header"
-                      onClick={() => toggleGroup(group.id)}
-                      aria-expanded={isExpanded}
-                    >
-                      <span className="nav-group-label">{group.label}</span>
-                      <ChevronRight
-                        size={12}
-                        className={cn('nav-group-chevron', isExpanded && 'expanded')}
-                      />
-                    </button>
-                  )}
-
-                  {(isExpanded || !group.label) && (
-                    <div className={group.label ? 'nav-group-items' : undefined}>
-                      {visibleItems.map((item) => {
-                        const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-                        const Icon = item.icon;
-                        return (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            title={collapsed ? item.label : undefined}
-                            aria-label={collapsed ? item.label : undefined}
-                            aria-current={isActive ? 'page' : undefined}
-                            className={cn('nav-item-v2', collapsed && 'collapsed-icon', isActive && 'active')}
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            <Icon size={collapsed ? 16 : 15} className="nav-item-icon-v2" />
-                            {!collapsed && <span>{item.label}</span>}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                <Link
+                  key={area.id}
+                  href={area.items[0].href}
+                  className={cn('tnav-pill', active && 'active')}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <Icon size={16} />
+                  <span>{area.label}</span>
+                </Link>
               );
             })}
           </nav>
 
-          {/* Footer */}
-          <div className="sidebar-footer">
-            {user && (
-              <Link
-                href="/settings/profile"
-                className="sidebar-user"
-                title={collapsed ? `${user.name} — profile` : 'Open your profile'}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <div className="avatar avatar-sm" style={{ flexShrink: 0 }}>
-                  {user.avatar_url
-                    ? <img src={user.avatar_url} alt={user.name} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
-                    : getInitials(user.name)
-                  }
-                </div>
-                {!collapsed && (
-                  <>
-                    <div className="sidebar-user-info">
-                      <div className="sidebar-user-name">{user.name}</div>
-                      <div className="sidebar-user-role">{user.roles[0]?.display_name || 'User'}</div>
-                    </div>
-                    <ChevronRight size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                  </>
-                )}
-              </Link>
-            )}
-
-            {/* Mobile-only theme toggle */}
-            <button
-              onClick={() => {
-                toggleTheme();
-                setMobileMenuOpen(false);
-              }}
-              title={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
-              className="sidebar-theme-toggle-btn mobile-only"
-            >
-              {mounted && resolvedTheme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-              <span>{mounted && resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
-            </button>
-
-            {/* Collapse button (desktop-only class added) */}
-            <button
-              onClick={toggleCollapsed}
-              title={`${collapsed ? 'Expand' : 'Collapse'} sidebar (${isMac ? '⌘' : 'Ctrl+'}B)`}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              aria-expanded={!collapsed}
-              className="sidebar-collapse-btn desktop-only"
-            >
-              {collapsed ? <ChevronRight size={14} /> : <><ChevronLeft size={14} /><span>Collapse</span></>}
-            </button>
-          </div>
-        </aside>
-
-        {/* Main Area */}
-        <div className="main-area">
-
-          {/* Premium Topbar */}
-          <header className="topbar-v2">
-
-            {/* Mobile Menu Button */}
-            <button
-              className="topbar-mobile-menu-btn mobile-only"
-              onClick={() => setMobileMenuOpen(true)}
-              title="Open menu"
-              aria-label="Open menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              <Menu size={16} />
-            </button>
-
-            {/* Breadcrumb */}
-            <nav className="topbar-breadcrumb" aria-label="Breadcrumb">
-              <Link href="/dashboard" className="topbar-breadcrumb-item" title="Home" aria-label="Home" onClick={() => setMobileMenuOpen(false)}>
-                <Home size={13} />
-              </Link>
-              {breadcrumbs.map((crumb) => (
-                <span key={crumb.href} style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-                  <ChevronRight size={11} style={{ color: 'var(--border)' }} />
-                  {crumb.isLast
-                    ? <span className="topbar-breadcrumb-item current" aria-current="page" title={crumb.label}>{crumb.label}</span>
-                    : <Link href={crumb.href} className="topbar-breadcrumb-item" onClick={() => setMobileMenuOpen(false)}>{crumb.label}</Link>
-                  }
-                </span>
-              ))}
-            </nav>
-
-            <div className="topbar-spacer" />
-
-            {/* Search */}
+          <div className="tnav-right">
             <button
               id="cmd-palette-trigger"
-              className="topbar-search"
+              className="tnav-search"
               onClick={() => setCmdOpen(true)}
               title={`Search (${isMac ? '⌘' : 'Ctrl+'}K)`}
               aria-label="Search pages and actions"
               aria-haspopup="dialog"
             >
-              <Search size={14} />
-              <span className="topbar-search-label">Search pages and actions…</span>
-              <kbd className="topbar-kbd">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+              <Search size={15} />
+              <span className="tnav-search-label">Search</span>
+              <kbd className="tnav-kbd">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
             </button>
 
-            <div className="topbar-spacer" />
+            <StickyProjectSwitcher />
 
-            {/* Actions */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-
-              {/* Sticky Project Switcher */}
-              <StickyProjectSwitcher />
-
-              {/* Quick Create */}
-              <div ref={quickCreateRef} style={{ position: 'relative' }}>
-                <button
-                  id="quick-create-trigger"
-                  className="quick-create-btn"
-                  onClick={() => setQuickCreateOpen((p) => !p)}
-                  aria-label="Create new"
-                  aria-haspopup="menu"
-                  aria-expanded={quickCreateOpen}
-                >
-                  <Plus size={14} strokeWidth={2.5} />
-                  <span>New</span>
-                  <ChevronDown size={12} />
-                </button>
-                {quickCreateOpen && (
-                  <div className="quick-create-menu" role="menu">
-                    <div className="quick-create-section-label">Create New</div>
-                    {QUICK_CREATE_ACTIONS.filter((action) => hasPermission(action.permissions)).map((action) => {
-                      const Icon = action.icon;
-                      return (
-                        <Link
-                          key={action.href}
-                          href={action.href}
-                          className="quick-create-item"
-                          role="menuitem"
-                          onClick={(e) => {
-                            setQuickCreateOpen(false);
-                            if (action.href.includes('?') && action.href.split('?')[0] === pathname) {
-                              e.preventDefault();
-                              goTo(action.href);
-                            }
-                          }}
-                        >
-                          <span style={{
-                            width: 24, height: 24, borderRadius: 6,
-                            background: action.color + '18',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            flexShrink: 0,
-                          }}>
-                            <Icon size={13} style={{ color: action.color }} />
-                          </span>
-                          {action.label}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* AI */}
-              {aiEnabled && (
-                <Link href="/ai" className="topbar-ai-btn" title="AI Assistant" aria-label="AI Assistant">
-                  <Sparkles size={13} />
-                  <span>AI</span>
-                </Link>
-              )}
-
-              {/* Theme */}
+            {/* Quick Create */}
+            <div ref={quickCreateRef} style={{ position: 'relative' }}>
               <button
-                id="theme-toggle"
-                onClick={toggleTheme}
-                title={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
-                aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
-                className="topbar-icon-btn"
+                id="quick-create-trigger"
+                className="tnav-new"
+                onClick={() => setQuickCreateOpen((p) => !p)}
+                aria-label="Create new"
+                aria-haspopup="menu"
+                aria-expanded={quickCreateOpen}
               >
-                {mounted && resolvedTheme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+                <Plus size={16} strokeWidth={2.5} />
+                <span>New</span>
               </button>
-
-              {/* Bell */}
-              <button
-                id="alerts-bell"
-                onClick={() => setAlertsOpen(true)}
-                className="topbar-icon-btn"
-                title={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
-                aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
-                aria-haspopup="dialog"
-              >
-                <Bell size={16} />
-                {unreadCount > 0 && (
-                  <span className="topbar-notif-badge">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </span>
-                )}
-              </button>
-
-              <div className="topbar-divider" />
-
-              {/* User Menu */}
-              <div ref={userMenuRef} style={{ position: 'relative' }}>
-                <button
-                  id="user-menu-trigger"
-                  className="topbar-user-btn"
-                  onClick={() => setUserMenuOpen((p) => !p)}
-                  aria-label="Account menu"
-                  aria-haspopup="menu"
-                  aria-expanded={userMenuOpen}
-                >
-                  <div className="avatar avatar-sm">
-                    {user?.avatar_url
-                      ? <img src={user.avatar_url} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
-                      : getInitials(user?.name || 'U')
-                    }
-                  </div>
-                  <span className="topbar-user-name">{user?.name?.split(' ')[0] || 'User'}</span>
-                  <ChevronDown size={13} style={{ color: 'var(--text-muted)' }} />
-                </button>
-
-                {userMenuOpen && (
-                  <div className="topbar-user-menu" role="menu">
-                    <div className="topbar-user-menu-header">
-                      <div className="topbar-user-menu-name">{user?.name}</div>
-                      <div className="topbar-user-menu-email">{user?.email}</div>
-                      <div style={{ marginTop: '0.375rem' }}>
+              {quickCreateOpen && (
+                <div className="quick-create-menu" role="menu">
+                  <div className="quick-create-section-label">Create new</div>
+                  {QUICK_CREATE_ACTIONS.filter((action) => hasPermission(action.permissions)).map((action) => {
+                    const Icon = action.icon;
+                    return (
+                      <Link
+                        key={action.href}
+                        href={action.href}
+                        className="quick-create-item"
+                        role="menuitem"
+                        onClick={(e) => {
+                          setQuickCreateOpen(false);
+                          if (action.href.includes('?') && action.href.split('?')[0] === pathname) {
+                            e.preventDefault();
+                            goTo(action.href);
+                          }
+                        }}
+                      >
                         <span style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 4,
-                          fontSize: '0.6875rem', fontWeight: 600,
-                          background: 'var(--accent-subtle)', color: 'var(--accent)',
-                          padding: '2px 8px', borderRadius: 9999,
+                          width: 28, height: 28, borderRadius: 9,
+                          background: action.color + '18',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          flexShrink: 0,
                         }}>
-                          {user?.roles?.[0]?.display_name || 'User'}
+                          <Icon size={14} style={{ color: action.color }} />
                         </span>
-                      </div>
-                    </div>
-                    <div className="topbar-user-menu-items">
-                      <Link href="/settings/profile" className="topbar-menu-item" onClick={() => { setUserMenuOpen(false); setMobileMenuOpen(false); }}>
-                        <User size={14} /> Profile & Account
+                        {action.label}
                       </Link>
-                      <Link href="/settings" className="topbar-menu-item" onClick={() => { setUserMenuOpen(false); setMobileMenuOpen(false); }}>
-                        <Settings size={14} /> Workspace Settings
-                      </Link>
-                      <div className="topbar-menu-divider" />
-                      <button id="logout-btn" onClick={handleLogout} className="topbar-menu-item danger">
-                        <LogOut size={14} /> Sign Out
-                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Bell */}
+            <button
+              id="alerts-bell"
+              onClick={() => setAlertsOpen(true)}
+              className="tnav-icon-btn"
+              title={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+              aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+              aria-haspopup="dialog"
+            >
+              <Bell size={18} />
+              {unreadCount > 0 && (
+                <span className="tnav-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+              )}
+            </button>
+
+            {/* User Menu */}
+            <div ref={userMenuRef} style={{ position: 'relative' }}>
+              <button
+                id="user-menu-trigger"
+                className="tnav-avatar-btn"
+                onClick={() => setUserMenuOpen((p) => !p)}
+                aria-label="Account menu"
+                aria-haspopup="menu"
+                aria-expanded={userMenuOpen}
+              >
+                <div className="avatar avatar-md">
+                  {user?.avatar_url
+                    ? <img src={user.avatar_url} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                    : getInitials(user?.name || 'U')
+                  }
+                </div>
+              </button>
+
+              {userMenuOpen && (
+                <div className="topbar-user-menu" role="menu">
+                  <div className="topbar-user-menu-header">
+                    <div className="topbar-user-menu-name">{user?.name}</div>
+                    <div className="topbar-user-menu-email">{user?.email}</div>
+                    <div style={{ marginTop: '0.375rem' }}>
+                      <span style={{
+                        display: 'inline-flex', alignItems: 'center', gap: 4,
+                        fontSize: '0.6875rem', fontWeight: 600,
+                        background: 'var(--accent-subtle)', color: 'var(--accent)',
+                        padding: '2px 8px', borderRadius: 9999,
+                      }}>
+                        {user?.roles?.[0]?.display_name || 'User'}
+                      </span>
                     </div>
                   </div>
-                )}
-              </div>
+                  <div className="topbar-user-menu-items">
+                    <Link href="/settings/profile" className="topbar-menu-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
+                      <User size={15} /> Profile and account
+                    </Link>
+                    <Link href="/settings" className="topbar-menu-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
+                      <Settings size={15} /> Workspace settings
+                    </Link>
+                    {aiEnabled && (
+                      <Link href="/ai" className="topbar-menu-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
+                        <Sparkles size={15} /> AI Assistant
+                      </Link>
+                    )}
+                    <button
+                      id="theme-toggle"
+                      type="button"
+                      role="menuitem"
+                      className="topbar-menu-item"
+                      onClick={toggleTheme}
+                    >
+                      {isDark ? <Sun size={15} /> : <Moon size={15} />}
+                      {isDark ? 'Light mode' : 'Dark mode'}
+                    </button>
+                    <div className="topbar-menu-divider" />
+                    <button id="logout-btn" type="button" role="menuitem" onClick={handleLogout} className="topbar-menu-item danger">
+                      <LogOut size={15} /> Sign out
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          </header>
+          </div>
+        </header>
 
-          <main id="main-content" ref={mainRef} tabIndex={-1} className="page-content" style={{ outline: 'none' }}>{children}</main>
-        </div>
+        {/* Section tabs for the current area */}
+        {subItems.length > 0 && (
+          <nav className="subnav" aria-label={`${activeArea?.label} sections`}>
+            <div className="subnav-inner">
+              {subItems.map((item) => {
+                const active = isUnder(pathname, item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn('subnav-tab', active && 'active')}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        )}
+
+        <main id="main-content" ref={mainRef} tabIndex={-1} className="page-content" style={{ outline: 'none' }}>
+          {breadcrumbs.length > 1 && (
+            <nav className="crumbs" aria-label="Breadcrumb">
+              {breadcrumbs.map((crumb, i) => (
+                <span key={crumb.href} className="crumbs-part">
+                  {i > 0 && <ChevronRight size={13} aria-hidden="true" />}
+                  {crumb.isLast
+                    ? <span className="crumbs-current" aria-current="page">{crumb.label}</span>
+                    : <Link href={crumb.href}>{crumb.label}</Link>
+                  }
+                </span>
+              ))}
+            </nav>
+          )}
+          <div key={pathname} className="page-enter">{children}</div>
+        </main>
+
+        {/* Phone and tablet: the five areas become a bottom tab bar */}
+        <nav className="tabbar" aria-label="Main navigation">
+          {areas.map((area) => {
+            const Icon = area.icon;
+            const active = activeArea?.id === area.id;
+            return (
+              <Link
+                key={area.id}
+                href={area.items[0].href}
+                className={cn('tabbar-item', active && 'active')}
+                aria-current={active ? 'page' : undefined}
+              >
+                <Icon size={21} />
+                <span>{area.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
+
 
       {/* Command Palette */}
       {cmdOpen && (
@@ -809,7 +686,7 @@ function CommandPaletteV2({
 
   const entries: CmdEntry[] = [
     ...navItems
-      .filter((n) => matches(n.label))
+      .filter((n) => matches(n.label, n.keywords))
       .map((n): CmdEntry => ({ key: `nav:${n.href}`, group: 'Navigation', label: n.label, icon: n.icon, run: () => onNavigate(n.href) })),
     ...QUICK_ACTIONS_CMD
       .filter((a) => hasPermission(a.permissions) && matches(a.label, a.desc))

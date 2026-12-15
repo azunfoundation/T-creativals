@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { reports, attendanceApi, DashboardBriefing, TeamAttendanceEntry } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { formatCurrency } from '@/lib/utils';
@@ -23,14 +23,18 @@ import {
   Sun,
   ShieldCheck,
   AlertCircle,
-  FolderOpen
+  FolderOpen,
+  Sparkles,
+  Receipt,
+  CalendarClock,
+  CheckCircle2,
+  LogIn,
+  ArrowUpRight,
+  ArrowDownRight,
 } from 'lucide-react';
 
 // Imports of new V2 components
-import HeroSection from '@/components/dashboard/HeroSection';
 import AICommandCenter from '@/components/dashboard/AICommandCenter';
-import KPICards from '@/components/dashboard/KPICards';
-import TodaysFocus from '@/components/dashboard/TodaysFocus';
 import AttentionRequired from '@/components/dashboard/AttentionRequired';
 import FinancialOverview from '@/components/dashboard/FinancialOverview';
 import ProjectHealth from '@/components/dashboard/ProjectHealth';
@@ -48,7 +52,6 @@ import { useWorkspace } from '@/providers/WorkspaceProvider';
 export default function DashboardPage() {
   const { user } = useAuthStore();
   const { activeProjectId } = useWorkspace();
-  const router = useRouter();
   const now = new Date();
   const currentMonthName = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
@@ -57,7 +60,7 @@ export default function DashboardPage() {
   const canViewTeamAttendance = perms.includes('attendance.view_all');
 
   // ── Queries ──────────────────────────────────────────────────────────────
-  const { data: dashboardData = {}, isLoading, isFetching, isError, refetch } = useQuery({
+  const { data: dashboardData = {}, isLoading, isError, refetch } = useQuery({
     queryKey: ['dashboard', 'summary', activeProjectId],
     queryFn: async () => {
       const d = (await reports.getDashboardSummary(activeProjectId ? { project_id: activeProjectId } : undefined)).data;
@@ -90,7 +93,7 @@ export default function DashboardPage() {
     enabled: !!user && canViewTeamAttendance,
   });
 
-  if (isLoading || isFetching) {
+  if (isLoading) {
     return <DashboardSkeleton />;
   }
 
@@ -200,42 +203,210 @@ export default function DashboardPage() {
     });
   }
 
-  // Quick actions
-  const quickActions = [
-    { label: '+ Lead', route: '/crm', icon: UserPlus, show: perms.includes('leads.create') },
-    { label: '+ Quote', route: '/quotes', icon: FileCheck, show: perms.includes('quotes.create') },
-    { label: '+ Invoice', route: '/invoices', icon: CreditCard, show: perms.includes('invoices.create') },
-    { label: '+ Project', route: '/projects', icon: FolderOpen, show: perms.includes('projects.create') },
-    { label: '+ Task', route: '/tasks', icon: CheckSquare, show: perms.includes('tasks.create') },
-    { label: '+ Expense', route: '/expenses', icon: Layers, show: true },
-    { label: 'Run Payroll', route: '/payroll', icon: Banknote, show: perms.includes('payroll.manage') },
-  ].filter(a => a.show);
+  // ── Today: the short list of things that need this person ───────────────
+  // Every row comes from live counts the API already scopes to what this
+  // user may act on, and each one links straight to where it gets done.
+  type TodayItem = {
+    key: string; icon: React.ElementType; tone: 'accent' | 'success' | 'warning' | 'danger' | 'info';
+    title: string; sub: string; href: string; action: string; primary?: boolean;
+  };
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const today: TodayItem[] = [];
+
+  if (mySummary && !mySummary.attendance_today) {
+    today.push({
+      key: 'clock-in', icon: LogIn, tone: 'accent', title: 'Clock in for today',
+      sub: 'Team · your attendance has not started', href: '/attendance', action: 'Clock in', primary: true,
+    });
+  }
+  if ((arCounts.approvals || 0) > 0) {
+    const approvalsHref = perms.includes('timesheets.approve') ? '/timesheets/approvals'
+      : perms.includes('expenses.approve') ? '/expenses' : '/quotes';
+    today.push({
+      key: 'approvals', icon: CheckCircle2, tone: 'info',
+      title: `${plural(arCounts.approvals, 'approval is', 'approvals are')} waiting on you`,
+      sub: 'Quotes, expenses and timesheets you can sign off', href: approvalsHref, action: 'Review',
+      primary: today.length === 0,
+    });
+  }
+  if ((arCounts.invoices || 0) > 0) {
+    today.push({
+      key: 'invoices', icon: Receipt, tone: 'warning',
+      title: `Follow up on ${plural(arCounts.invoices, 'overdue invoice', 'overdue invoices')}`,
+      sub: `Money · ${formatCurrency(arCounts.invoices_amount || 0)} outstanding`, href: '/invoices', action: 'Open list',
+    });
+  }
+  (mySummary?.overdue_tasks || []).slice(0, 3).forEach((task: any) => {
+    today.push({
+      key: `task-${task.id}`, icon: CheckSquare, tone: 'danger', title: task.title,
+      sub: `Projects · was due ${new Date(task.due_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`,
+      href: '/tasks', action: 'Open',
+    });
+  });
+  if (mySummary && mySummary.open_tasks_count - (mySummary.overdue_tasks_count || 0) > 0) {
+    const rest = mySummary.open_tasks_count - (mySummary.overdue_tasks_count || 0);
+    today.push({
+      key: 'open-tasks', icon: ListTodo, tone: 'accent',
+      title: `${plural(rest, 'open task', 'open tasks')} assigned to you`,
+      sub: 'Projects · not yet due', href: '/tasks', action: 'See tasks',
+    });
+  }
+  if ((arCounts.projects || 0) > 0) {
+    today.push({
+      key: 'projects', icon: CalendarClock, tone: 'warning',
+      title: `${plural(arCounts.projects, 'project is', 'projects are')} past the end date`,
+      sub: 'Projects · check timelines', href: '/projects', action: 'Open',
+    });
+  }
+  if ((arCounts.leads || 0) > 0) {
+    today.push({
+      key: 'leads', icon: UserPlus, tone: 'success',
+      title: `${plural(arCounts.leads, 'lead has', 'leads have')} gone quiet`,
+      sub: 'Sales · no update in 14 days', href: '/crm', action: 'Open',
+    });
+  }
+  if ((arCounts.payroll || 0) > 0) {
+    today.push({
+      key: 'payroll', icon: Banknote, tone: 'info',
+      title: `${plural(arCounts.payroll, 'payroll run is', 'payroll runs are')} awaiting sign-off`,
+      sub: 'Money · draft or submitted', href: '/payroll', action: 'Review',
+    });
+  }
+
+  // Keep the list short enough to act on; the rest is in the details below.
+  const TODAY_LIMIT = 6;
+  const todayShown = today.slice(0, TODAY_LIMIT);
+  const todayMore = today.length - todayShown.length;
+
+  // ── Header and side tiles ────────────────────────────────────────────────
+  const hour = now.getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const firstName = (user?.name || '').split(' ')[0] || 'there';
+  const todayLabel = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const aiEnabled = process.env.NEXT_PUBLIC_AI_ENABLED !== 'false';
+
+  const headline = revenueSummary ? kpis[0] : null;
+  const tiles = (headline ? kpis.slice(1) : kpis).slice(0, 4);
+
+  const spark = revenueSpark.length > 1 ? revenueSpark : null;
+  let sparkLine = '';
+  let sparkArea = '';
+  if (spark) {
+    const max = Math.max(...spark, 1);
+    const min = Math.min(...spark, 0);
+    const range = max - min || 1;
+    const pts = spark.map((v: number, i: number) => {
+      const x = (i / (spark.length - 1)) * 100;
+      const y = 34 - ((v - min) / range) * 28;
+      return `${x.toFixed(2)},${y.toFixed(2)}`;
+    });
+    sparkLine = `M${pts.join(' L')}`;
+    sparkArea = `${sparkLine} L100,40 L0,40 Z`;
+  }
 
   return (
-    <div className="dash-container">
-      {/* 1. Hero Section */}
-      <HeroSection
-        userName={user?.name || ''}
-        quickActions={quickActions}
-        currentMonthName={currentMonthName}
-      />
+    <div className="home">
+      <header className="home-head">
+        <div>
+          <p className="home-date">{todayLabel}</p>
+          <h1 className="home-title">{greeting}, {firstName}</h1>
+        </div>
+        {aiEnabled && (
+          <Link href="/ai" className="btn btn-secondary">
+            <Sparkles size={15} /> Ask AI
+          </Link>
+        )}
+      </header>
 
-      {/* Load Error Banner */}
       {isError && (
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem',
-          background: 'var(--danger-subtle)', border: '1px solid var(--danger)', color: 'var(--danger)',
-          borderRadius: 'var(--radius-md)', padding: '0.75rem 1rem', fontSize: '0.8125rem'
-        }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-            <AlertCircle size={15} />
-            We couldn't load the dashboard summary.
-          </span>
-          <button onClick={() => refetch()} className="btn btn-secondary" style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem' }}>Retry</button>
+        <div className="home-error" role="alert">
+          <span><AlertCircle size={15} /> We couldn&apos;t load your summary.</span>
+          <button onClick={() => refetch()} className="btn btn-secondary btn-sm">Try again</button>
         </div>
       )}
 
-      {/* 2. AI Command Center */}
+      <div className="home-grid">
+        {/* Today */}
+        <section className="card home-today" aria-labelledby="home-today-title">
+          <div className="home-today-head">
+            <h2 id="home-today-title">Today</h2>
+            <span>{today.length === 0 ? 'Nothing needs you right now' : `${plural(today.length, 'thing needs', 'things need')} you`}</span>
+          </div>
+          {today.length === 0 ? (
+            <div className="home-clear">
+              <span className="home-ic tone-success"><CheckCircle2 size={22} /></span>
+              <div>
+                <strong>You&apos;re all caught up</strong>
+                <p>No approvals, overdue work or follow-ups are waiting on you.</p>
+              </div>
+            </div>
+          ) : (
+            <ul className="home-list">
+              {todayShown.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.key}>
+                    <Link href={item.href} className="home-row">
+                      <span className={`home-ic tone-${item.tone}`}><Icon size={19} /></span>
+                      <span className="home-row-text">
+                        <span className="home-row-title">{item.title}</span>
+                        <span className="home-row-sub">{item.sub}</span>
+                      </span>
+                      <span className={`home-act${item.primary ? ' primary' : ''}`}>{item.action}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {todayMore > 0 && (
+            <p className="home-more">and {todayMore} more in the details below</p>
+          )}
+        </section>
+
+        {/* Numbers */}
+        <div className="home-side">
+          {headline && (
+            <section className="card home-money" aria-label="Invoiced this month">
+              <p className="home-label">Invoiced in {currentMonthName}</p>
+              <p className="home-big">{headline.value}</p>
+              <p className={`home-delta ${revDiff >= 0 ? 'up' : 'down'}`}>
+                {revDiff >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
+                {Math.abs(revDiff).toFixed(0)}% vs last month
+              </p>
+              {spark && (
+                <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="homeSpark" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0" stopColor="var(--accent)" stopOpacity="0.28" />
+                      <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d={sparkArea} fill="url(#homeSpark)" />
+                  <path d={sparkLine} fill="none" stroke="var(--accent)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+                </svg>
+              )}
+            </section>
+          )}
+          {tiles.length > 0 && (
+            <div className="home-tiles">
+              {tiles.map((tile) => {
+                const Icon = tile.icon;
+                return (
+                  <div key={tile.label} className="card home-tile" title={tile.help}>
+                    <span className="home-ic sm" style={{ background: `${tile.color}1f`, color: tile.color }}><Icon size={17} /></span>
+                    <p className="home-tile-num">{tile.value}</p>
+                    <p className="home-label">{tile.label}</p>
+                    {tile.badge && <p className="home-tile-sub">{tile.badge}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Briefing */}
       <AICommandCenter
         briefing={briefingQuery.data}
         isLoading={briefingQuery.isLoading}
@@ -246,48 +417,32 @@ export default function DashboardPage() {
         isProjectScoped={!!activeProjectId}
       />
 
-      {/* 3. KPI Cards */}
-      {kpis.length > 0 && <KPICards cards={kpis} />}
+      <h2 className="home-section">The details</h2>
 
-      {/* 4. Today's Focus */}
-      {mySummary && (
-        <TodaysFocus
-          mySummary={mySummary}
-          attentionCounts={arCounts}
-          salesPipeline={salesPipeline}
-        />
-      )}
-
-      {/* 5. & 6. Attention Required + Financial Overview (2-Column Grid) */}
       <div className="dash-grid-2" style={{ gridTemplateColumns: canViewFinancial ? 'repeat(2, minmax(0, 1fr))' : '1fr' }}>
         <AttentionRequired attentionData={dashboardData.attention_required || {}} />
         <FinancialOverview trends={trends} canViewFinancial={canViewFinancial} />
       </div>
 
-      {/* 7, 8 & 9. Project Health + Sales Pipeline + Team Performance (3-Column Grid) */}
       <div className="dash-grid-3">
         <ProjectHealth
           projects={dashboardData.project_health || []}
           projectsSummary={projectsSummary}
         />
-        
         <SalesPipeline
           salesPipeline={salesPipeline}
           canViewSales={perms.includes('reports.view_sales')}
           isProjectScoped={!!activeProjectId}
         />
-        
         <TeamPerformance teamPerformance={dashboardData.team_performance || []} canViewFinancial={canViewFinancial} />
       </div>
 
-      {/* 10, 11 & 12. Top Clients + Who's In Today + Activity Feed (3-Column Grid) */}
       <div className="dash-grid-3">
         <TopClients
           topClients={topClients}
           projects={dashboardData.project_health || []}
           canViewFinancial={canViewFinancial}
         />
-
         <WhosInToday
           presenceData={presenceQuery.data}
           isLoading={presenceQuery.isLoading}
@@ -296,22 +451,7 @@ export default function DashboardPage() {
           canViewTeamAttendance={canViewTeamAttendance}
           isProjectScoped={!!activeProjectId}
         />
-
         <ActivityFeed alertsList={dashboardData.alerts_list || []} />
-      </div>
-
-      {/* 13. Footer Status Bar */}
-      <div className="dash-footer" style={{
-        display: 'flex', alignItems: 'center', gap: '0.625rem',
-        padding: '0.625rem 1rem',
-        background: 'rgba(16,185,129,0.06)',
-        border: '1px solid rgba(16,185,129,0.15)',
-        borderRadius: 'var(--radius-md)',
-        fontSize: '0.8125rem',
-        color: '#10b981',
-      }}>
-        <ShieldCheck size={14} />
-        <span><strong>Dashboard Operational.</strong> All metrics are calculated live from database transactions and scoped to what your role can see.</span>
       </div>
     </div>
   );
