@@ -457,138 +457,97 @@ export default function AttendancePage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', padding: '1.5rem', height: '100%', overflowY: 'auto' }}>
+    <div className="calm-page" style={{ height: '100%', overflowY: 'auto' }}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '1rem', flexShrink: 0, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <CalendarIcon size={24} style={{ color: 'var(--accent)' }} />
-            Attendance & Leave Center
+      <header className="calm-head" style={{ flexShrink: 0 }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Attendance</h1>
             <HelpIcon title="Attendance & Leave Center" content={{
               what: 'Daily clock-in/out tracking, leave requests, and the corporate holiday calendar.',
               why: 'Accurate attendance and leave records keep payroll and reporting honest and give HR a live view of who\'s working today.',
               when: 'Clock in when you start work each day, and clock out when you finish.',
             }} />
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-            Clock-in working hours, manage leave applications, check national calendars, and audit team presence logs.
+          </div>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
+            Clock in and out, apply for leave, and view team presence.
           </p>
         </div>
         <HowToUseGuide moduleKey="attendance" title="How Attendance & Leave Works" content={ATTENDANCE_HOWTO} />
-      </div>
+      </header>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', height: '48px', flexShrink: 0 }}>
-        <div style={{ display: 'flex', gap: '1.5rem', height: '100%', overflowX: 'auto', scrollbarWidth: 'none' }}>
+      <div className="calm-toolbar" style={{ flexShrink: 0 }}>
+        <div className="seg" role="tablist" style={{ maxWidth: '100%', overflowX: 'auto' }}>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'my_attendance'}
             onClick={() => setActiveTab('my_attendance')}
-            style={{
-              height: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              color: activeTab === 'my_attendance' ? 'var(--accent)' : 'var(--text-secondary)',
-              borderStyle: 'solid',
-              borderWidth: '0px 0px 2px 0px',
-              borderColor: activeTab === 'my_attendance' ? 'var(--accent)' : 'transparent',
-              fontWeight: 600,
-              fontSize: '0.875rem',
-              background: 'none',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-            }}
+            className={`seg-item${activeTab === 'my_attendance' ? ' active' : ''}`}
           >
-            My Attendance
+            My attendance
           </button>
 
           {canViewTeam && (
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'team_registry'}
               onClick={() => setActiveTab('team_registry')}
-              style={{
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                color: activeTab === 'team_registry' ? 'var(--accent)' : 'var(--text-secondary)',
-                borderStyle: 'solid',
-                borderWidth: '0px 0px 2px 0px',
-                borderColor: activeTab === 'team_registry' ? 'var(--accent)' : 'transparent',
-                fontWeight: 600,
-                fontSize: '0.875rem',
-                background: 'none',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
+              className={`seg-item${activeTab === 'team_registry' ? ' active' : ''}`}
             >
-              Team Registry
+              Team registry
             </button>
           )}
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'leave_requests'}
             onClick={() => setActiveTab('leave_requests')}
-            style={{
-              height: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              color: activeTab === 'leave_requests' ? 'var(--accent)' : 'var(--text-secondary)',
-              borderStyle: 'solid',
-              borderWidth: '0px 0px 2px 0px',
-              borderColor: activeTab === 'leave_requests' ? 'var(--accent)' : 'transparent',
-              fontWeight: 600,
-              fontSize: '0.875rem',
-              background: 'none',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-            }}
+            className={`seg-item${activeTab === 'leave_requests' ? ' active' : ''}`}
           >
-            Leave Requests
+            Leave requests
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'holidays'}
             onClick={() => setActiveTab('holidays')}
-            style={{
-              height: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              color: activeTab === 'holidays' ? 'var(--accent)' : 'var(--text-secondary)',
-              borderStyle: 'solid',
-              borderWidth: '0px 0px 2px 0px',
-              borderColor: activeTab === 'holidays' ? 'var(--accent)' : 'transparent',
-              fontWeight: 600,
-              fontSize: '0.875rem',
-              background: 'none',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-            }}
+            className={`seg-item${activeTab === 'holidays' ? ' active' : ''}`}
           >
-            Holiday Calendar
+            Holidays
           </button>
         </div>
       </div>
 
       {/* ─── TAB: MY ATTENDANCE ────────────────────────────────────────────────── */}
       {activeTab === 'my_attendance' && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem' }}>
 
           {/* Left Panel: Clock actions and Stats */}
-          <div style={{ flex: '1 1 380px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div style={{ flex: '1 1 380px', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
             {/* Clock Widget */}
             <div className="card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.25rem' }}>
-              <div style={{ padding: '0.75rem', background: 'var(--accent-subtle)', borderRadius: '50%', color: 'var(--accent)', display: 'flex', border: '1px solid var(--border-subtle)' }}>
-                <Clock size={32} />
+              <div className="home-ic tone-accent" style={{ width: 52, height: 52, borderRadius: 16 }}>
+                <Clock size={26} />
               </div>
 
               <div style={{ textAlign: 'center' }}>
-                <h3 style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace', margin: 0, letterSpacing: '-0.05em' }}>
+                <h3 style={{ fontSize: '2.5rem', fontWeight: 600, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', margin: 0, letterSpacing: '-0.03em' }}>
                   {timerText}
                 </h3>
-                <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, margin: '4px 0 0 0' }}>
-                  Today's Working Hours
+                <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', fontWeight: 500, margin: '4px 0 0 0' }}>
+                  Today&apos;s working hours
                 </p>
               </div>
 
               {todayRecord && todayRecord.check_in_at && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', width: '100%', padding: '0.75rem 1rem', background: 'var(--surface-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', fontSize: '0.8125rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', width: '100%', padding: '0.875rem 1rem', background: 'var(--surface-elevated)', borderRadius: 'var(--radius-md)', fontSize: '0.8125rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: 'var(--text-secondary)' }}>Status:</span>
                     <span style={{ fontWeight: 600, color: 'var(--success)' }}>Active Work Session</span>

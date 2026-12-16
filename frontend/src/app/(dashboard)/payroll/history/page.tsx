@@ -54,14 +54,14 @@ export default function MyPayslipsPage() {
   };
 
   return (
-    <div style={{ maxWidth: 1000, margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+    <div className="calm-page" style={{ gap: '20px' }}>
+      <div className="calm-head">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <h1 style={{ fontSize: '1.375rem', fontWeight: 700, color: 'var(--text-primary)' }}>My Payslips</h1>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            My Payslips
             <HelpIcon text="Only approved payroll runs show up here — a draft run in progress isn't final yet." />
-          </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
+          </h1>
+          <p className="calm-sub">
             View and download your historical payslips.
           </p>
         </div>
@@ -69,12 +69,12 @@ export default function MyPayslipsPage() {
       </div>
 
       {isError ? (
-        <div role="alert" style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--danger)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
+        <div role="alert" className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--danger)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
           Couldn&apos;t load your payslip history.
           <button className="btn btn-secondary btn-sm" onClick={() => window.location.reload()}>Try again</button>
         </div>
       ) : (
-        <div className="data-table-wrap">
+        <div className="calm-table-card">
           {isLoading ? (
             <SkeletonTable rows={5} cols={4} />
           ) : items.length === 0 ? (

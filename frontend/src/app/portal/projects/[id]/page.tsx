@@ -197,19 +197,27 @@ export default function PortalProjectDetail() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--background)', display: 'flex', flexDirection: 'column' }}>
       {/* ── Nav ── */}
-      <header style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 1.5rem', height: 56, display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ width: 30, height: 30, background: 'linear-gradient(135deg, #059669, #10b981)', borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <header style={{
+        borderBottom: '1px solid var(--border-subtle)',
+        background: 'color-mix(in srgb, var(--surface) 84%, transparent)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        position: 'sticky',
+        top: 0,
+        zIndex: 100,
+      }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 1.5rem', height: 58, display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
+          <div style={{ width: 30, height: 30, background: 'var(--accent)', borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Zap size={15} color="#fff" />
           </div>
           <button
             id="portal-back-dashboard"
             onClick={() => router.push('/portal/dashboard')}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.375rem', color: 'var(--text-secondary)', fontSize: '0.85rem' }}
+            className="calm-back"
           >
-            <ArrowLeft size={15} /> Dashboard
+            <ArrowLeft size={14} /> Dashboard
           </button>
-          <span style={{ color: 'var(--border)' }}>/</span>
+          <span style={{ color: 'var(--text-muted)' }}>/</span>
           <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.9rem' }}>{project.name}</span>
           {user && <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: 'var(--text-muted)', fontSize: '0.8rem' }}><User size={13} /> {user.name}</span>}
           <HowToUseGuide moduleKey="portal-project-detail" title="How Your Project Page Works" content={PORTAL_PROJECT_HOWTO} />
@@ -219,11 +227,11 @@ export default function PortalProjectDetail() {
       {/* ── Content ── */}
       <main style={{ flex: 1, maxWidth: 1100, margin: '0 auto', width: '100%', padding: '2rem 1.5rem' }}>
         {/* Project header */}
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem', marginBottom: '1.5rem' }}>
+        <div className="card" style={{ padding: '1.5rem 2rem', marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.375rem' }}>
-                <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>{project.name}</h1>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.375rem', flexWrap: 'wrap' }}>
+                <h1 className="calm-title" style={{ fontSize: '1.5rem' }}>{project.name}</h1>
                 <StatusChip status={project.status} type="project" />
                 <HelpIcon title="Your Project" content={{
                   what: 'A live view of this project — its overall progress, major milestones, and the tasks our team is working on.',
@@ -300,52 +308,42 @@ export default function PortalProjectDetail() {
         </div>
 
         {/* Tab navigation */}
-        <div style={{ display: 'flex', gap: '0.375rem', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '0.25rem', marginBottom: '1.25rem', width: 'fit-content' }}>
-          {(['milestones', 'tasks'] as const).map((tab) => (
-            <button
-              key={tab}
-              id={`portal-tab-${tab}`}
-              onClick={() => setActiveTab(tab)}
-              style={{
-                padding: '0.5rem 1.25rem',
-                borderRadius: 'calc(var(--radius-md) - 2px)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.85rem',
-                fontWeight: 600,
-                transition: 'all 0.2s',
-                background: activeTab === tab ? '#059669' : 'transparent',
-                color:      activeTab === tab ? '#fff'    : 'var(--text-secondary)',
-              }}
-            >
-              {tab === 'milestones' ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem' }}>
-                  <MilestoneIcon size={14} /> Milestones
-                </span>
-              ) : (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem' }}>
-                  <Layers size={14} /> Tasks
-                </span>
-              )}
-            </button>
-          ))}
-          <span style={{ display: 'flex', alignItems: 'center', padding: '0 0.375rem' }}>
-            <HelpIcon text="Milestones are the big phases of your project; Tasks are the individual work items inside them." />
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
+          <div className="seg">
+            {(['milestones', 'tasks'] as const).map((tab) => (
+              <button
+                key={tab}
+                id={`portal-tab-${tab}`}
+                onClick={() => setActiveTab(tab)}
+                className={`seg-btn ${activeTab === tab ? 'active' : ''}`}
+              >
+                {tab === 'milestones' ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem' }}>
+                    <MilestoneIcon size={14} /> Milestones
+                  </span>
+                ) : (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem' }}>
+                    <Layers size={14} /> Tasks
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          <HelpIcon text="Milestones are the big phases of your project; Tasks are the individual work items inside them." />
         </div>
 
         {/* Milestones panel */}
         {activeTab === 'milestones' && (
           <div>
             {milestones.length === 0 ? (
-              <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                <MilestoneIcon size={32} style={{ marginBottom: '0.75rem', opacity: 0.4 }} />
+              <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                <MilestoneIcon size={32} style={{ margin: '0 auto 0.75rem', opacity: 0.4 }} />
                 <p style={{ fontSize: '0.875rem' }}>No milestones defined yet.</p>
               </div>
             ) : (
               <div style={{ position: 'relative', paddingLeft: '2rem' }}>
                 {/* Timeline line */}
-                <div style={{ position: 'absolute', left: '0.75rem', top: 12, bottom: 12, width: 2, background: 'var(--surface-2)' }} />
+                <div style={{ position: 'absolute', left: '0.75rem', top: 12, bottom: 12, width: 2, background: 'var(--border-subtle)' }} />
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   {milestones.sort((a, b) => a.sort_order - b.sort_order).map((ms, i) => {
@@ -353,7 +351,7 @@ export default function PortalProjectDetail() {
                     const isOver   = ms.status === 'overdue';
                     const dotColor = isDone ? '#4ade80' : isOver ? '#f87171' : ms.status === 'in_progress' ? '#60a5fa' : 'var(--border)';
                     return (
-                      <div key={ms.id} style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '1rem 1.25rem', marginLeft: '1rem' }}>
+                      <div key={ms.id} className="card" style={{ position: 'relative', padding: '1.125rem 1.375rem', marginLeft: '1rem' }}>
                         {/* Dot on timeline */}
                         <div style={{ position: 'absolute', left: '-1.875rem', top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, borderRadius: '50%', background: dotColor, border: `2px solid var(--surface)`, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
                           {isDone && <CheckCircle2 size={10} color="#1a2e1a" />}
@@ -399,8 +397,8 @@ export default function PortalProjectDetail() {
         {activeTab === 'tasks' && (
           <div>
             {tasks.length === 0 ? (
-              <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                <Layers size={32} style={{ marginBottom: '0.75rem', opacity: 0.4 }} />
+              <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                <Layers size={32} style={{ margin: '0 auto 0.75rem', opacity: 0.4 }} />
                 <p style={{ fontSize: '0.875rem' }}>No tasks assigned to this project yet.</p>
               </div>
             ) : (

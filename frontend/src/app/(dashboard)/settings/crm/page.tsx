@@ -274,36 +274,22 @@ export default function CRMSettingsPage() {
   };
 
   return (
-    <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div style={{
-            width: 32, height: 32,
-            background: 'var(--surface-elevated)',
-            border: '1px solid var(--border)',
-            borderRadius: 'var(--radius-md)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--accent)'
-          }}>
-            <Settings size={16} />
-          </div>
-          <div>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              Settings
-              <HelpIcon
-                title="CRM Pipelines & Sources"
-                content={{
-                  what: 'The stages leads move through (New → Contacted → Won, etc.) and the acquisition channels used to tag where a lead came from.',
-                  why: 'These power the CRM pipeline board and lead-source reporting — changes here apply platform-wide, immediately.',
-                }}
-              />
-            </span>
-            <h1 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '1px' }}>
-              CRM Pipelines & Sources
-            </h1>
-          </div>
+      <div className="calm-head">
+        <div>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            CRM Pipelines & Sources
+            <HelpIcon
+              title="CRM Pipelines & Sources"
+              content={{
+                what: 'The stages leads move through (New → Contacted → Won, etc.) and the acquisition channels used to tag where a lead came from.',
+                why: 'These power the CRM pipeline board and lead-source reporting — changes here apply platform-wide, immediately.',
+              }}
+            />
+          </h1>
+          <p className="calm-sub">Manage deal stages and lead acquisition channels</p>
         </div>
         <HowToUseGuide
           moduleKey="settings_crm"

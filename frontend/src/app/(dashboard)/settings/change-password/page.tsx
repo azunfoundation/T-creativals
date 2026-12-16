@@ -130,19 +130,19 @@ export default function ChangePasswordPage() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', gap: '0.75rem', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div style={{
-              padding: '0.5rem',
+              padding: '0.625rem',
               background: 'var(--accent-subtle)',
               color: 'var(--accent)',
-              borderRadius: 'var(--radius-md)',
+              borderRadius: '12px',
               display: 'flex',
             }}>
               <Lock size={20} />
             </div>
             <div>
-              <h2 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+              <h1 className="calm-title" style={{ fontSize: '1.25rem' }}>
                 Update Security Password
-              </h2>
-              <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', margin: '0.125rem 0 0 0' }}>
+              </h1>
+              <p className="calm-sub">
                 Ensure your account stays secure by using a strong password.
               </p>
             </div>

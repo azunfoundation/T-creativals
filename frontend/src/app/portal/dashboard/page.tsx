@@ -180,21 +180,29 @@ export default function PortalDashboard() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--background)', display: 'flex', flexDirection: 'column' }}>
       {/* ── Top Nav ── */}
-      <header style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)', position: 'sticky', top: 0, zIndex: 100 }}>
+      <header style={{
+        borderBottom: '1px solid var(--border-subtle)',
+        background: 'color-mix(in srgb, var(--surface) 84%, transparent)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        position: 'sticky',
+        top: 0,
+        zIndex: 100,
+      }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 1.5rem', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-            <div style={{ width: 34, height: 34, background: 'linear-gradient(135deg, #059669, #10b981)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Zap size={17} color="#fff" />
+            <div style={{ width: 32, height: 32, background: 'var(--accent)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Zap size={16} color="#fff" />
             </div>
             <div>
-              <span style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text-primary)' }}>Creativals OS</span>
-              <span style={{ marginLeft: '0.5rem', fontSize: '0.65rem', color: '#059669', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Client Portal</span>
+              <span style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text-primary)' }}>Creativals</span>
+              <span style={{ marginLeft: '0.5rem', fontSize: '0.6875rem', color: 'var(--accent-tx)', fontWeight: 600 }}>Client Portal</span>
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <HowToUseGuide moduleKey="portal-dashboard" title="Welcome to Your Client Portal" content={PORTAL_DASHBOARD_HOWTO} />
             {user && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: 'var(--text-secondary)', fontSize: '0.84375rem' }}>
                 <User size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                 {user.name}
               </span>
@@ -202,15 +210,15 @@ export default function PortalDashboard() {
             <button
               id="portal-refresh"
               onClick={fetchData}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.8125rem' }}
+              className="btn btn-secondary btn-icon btn-sm"
               title="Refresh"
             >
-              <RefreshCw size={15} />
+              <RefreshCw size={14} />
             </button>
             <button
               id="portal-logout"
               onClick={handleLogout}
-              style={{ background: 'none', border: '1px solid var(--border)', cursor: 'pointer', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.375rem', padding: '0.375rem 0.875rem', borderRadius: 'var(--radius-md)', fontSize: '0.8125rem' }}
+              className="btn btn-secondary btn-sm"
             >
               <LogOut size={14} /> Sign Out
             </button>
@@ -221,8 +229,8 @@ export default function PortalDashboard() {
       {/* ── Body ── */}
       <main style={{ flex: 1, maxWidth: 1200, margin: '0 auto', width: '100%', padding: '2rem 1.5rem' }}>
         {/* Page title */}
-        <div style={{ marginBottom: '2rem' }}>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div style={{ marginBottom: '1.75rem' }}>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             Dashboard
             <HelpIcon title="Your Dashboard" content={{
               what: 'A live summary of everything we\'re working on for you — your projects, their progress, and the invoices we\'ve sent you.',
@@ -230,26 +238,26 @@ export default function PortalDashboard() {
               when: 'Check in any time — it updates automatically as our team makes progress.',
             }} />
           </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '0.25rem' }}>Welcome back, {user?.name ?? 'Client'}. Here's your project summary.</p>
+          <p className="calm-sub">Welcome back, {user?.name ?? 'Client'}. Here&apos;s your project summary.</p>
         </div>
 
         {/* Error banner */}
         {error && (
-          <div style={{ background: 'var(--danger-subtle)', border: '1px solid var(--danger)', borderRadius: 'var(--radius-lg)', padding: '1rem 1.25rem', color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '1.5rem' }}>
+          <div style={{ background: 'var(--danger-subtle)', borderRadius: 'var(--radius-lg)', padding: '1rem 1.25rem', color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '1.5rem' }}>
             <AlertCircle size={16} />{error}
           </div>
         )}
 
         {/* Metrics */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '2rem' }}>
           {metrics.map((m) => (
-            <div key={m.label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-              <div style={{ width: 44, height: 44, background: m.bg, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <div key={m.label} className="card sum-card" style={{ padding: '20px 22px' }}>
+              <div className="sum-ic" style={{ background: m.bg }}>
                 <m.icon size={20} color={m.accent} />
               </div>
-              <div>
-                <div style={{ fontSize: '1.375rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>{m.value}</div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>{m.label}</div>
+              <div className="sum-body">
+                <div className="sum-v">{m.value}</div>
+                <div className="sum-l">{m.label}</div>
               </div>
             </div>
           ))}
@@ -268,8 +276,8 @@ export default function PortalDashboard() {
             </div>
 
             {projects.length === 0 && !loading ? (
-              <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                <FolderKanban size={32} style={{ marginBottom: '0.75rem', opacity: 0.4 }} />
+              <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                <FolderKanban size={32} style={{ margin: '0 auto 0.75rem', opacity: 0.4 }} />
                 <p style={{ fontSize: '0.875rem' }}>No projects yet.</p>
               </div>
             ) : (
@@ -279,9 +287,8 @@ export default function PortalDashboard() {
                     key={p.id}
                     id={`project-card-${p.id}`}
                     onClick={() => router.push(`/portal/projects/${p.id}`)}
-                    style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '1rem 1.25rem', textAlign: 'left', cursor: 'pointer', transition: 'border-color 0.2s', width: '100%', display: 'block' }}
-                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#059669')}
-                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border)')}
+                    className="card"
+                    style={{ padding: '1.125rem 1.375rem', textAlign: 'left', cursor: 'pointer', transition: 'transform 0.15s ease, box-shadow 0.15s ease', width: '100%', display: 'block' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                       <div>
@@ -325,23 +332,23 @@ export default function PortalDashboard() {
             </div>
 
             {invoices.length === 0 && !loading ? (
-              <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                <FileText size={32} style={{ marginBottom: '0.75rem', opacity: 0.4 }} />
+              <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                <FileText size={32} style={{ margin: '0 auto 0.75rem', opacity: 0.4 }} />
                 <p style={{ fontSize: '0.875rem' }}>No invoices yet.</p>
               </div>
             ) : (
-              <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+              <div className="calm-table-card" style={{ padding: '8px 0' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface-2)' }}>
+                    <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                       {['Invoice', 'Amount', 'Due', 'Status'].map((h) => (
-                        <th key={h} style={{ padding: '0.625rem 1rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{h}</th>
+                        <th key={h} style={{ padding: '0.625rem 1.25rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 500, color: 'var(--text-muted)' }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {invoices.map((inv, idx) => (
-                      <tr key={inv.id} style={{ borderBottom: idx < invoices.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                      <tr key={inv.id} style={{ borderBottom: idx < invoices.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}>
                         <td style={{ padding: '0.75rem 1rem' }}>
                           <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.8125rem' }}>{inv.invoice_number}</div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>{new Date(inv.issue_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>

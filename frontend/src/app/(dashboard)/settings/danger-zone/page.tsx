@@ -231,7 +231,7 @@ export default function DangerZonePage() {
         </div>
         <div style={{ flex: 1 }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>Danger Zone</h1>
+            <h1 className="calm-title">Danger Zone</h1>
             <HelpIcon
               title="Danger Zone"
               content={{
@@ -240,7 +240,7 @@ export default function DangerZonePage() {
               }}
             />
           </span>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+          <p className="calm-sub">
             Destructive settings and rollback configurations. Restricted to system administrators with Founder privilege only.
           </p>
         </div>

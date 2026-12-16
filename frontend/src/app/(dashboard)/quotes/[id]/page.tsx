@@ -288,7 +288,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<Params> })
   );
 
   return (
-    <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div className="calm-page" style={{ gap: '20px' }}>
       <style jsx global>{`
         .quote-detail-grid {
           display: grid;
@@ -341,14 +341,14 @@ export default function QuoteDetailPage({ params }: { params: Promise<Params> })
       `}</style>
 
       {/* ── Page header ── */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '1.25rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
-          <Link href="/quotes" className="btn btn-secondary btn-icon" title="Back to Quotes">
-            <ArrowLeft size={16} />
-          </Link>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <Link href="/quotes" className="calm-back">
+          <ArrowLeft size={15} /> Back to Quotes
+        </Link>
+        <div className="calm-head">
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', flexWrap: 'wrap' }}>
-              <h1 style={{ fontSize: '1.25rem', fontWeight: 700, fontFamily: 'ui-monospace, monospace', letterSpacing: '-0.01em' }}>
+              <h1 className="calm-title" style={{ fontFamily: 'ui-monospace, monospace' }}>
                 {quote.quote_number}
               </h1>
               <span className={`badge ${activeStatus.badgeClass}`}>{activeStatus.label}</span>
@@ -358,13 +358,12 @@ export default function QuoteDetailPage({ params }: { params: Promise<Params> })
                 when: 'Use the buttons in the "Approval Status" card on the right to move it to the next step.',
               }} />
             </div>
-            <p className="truncate" style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '0.125rem', maxWidth: '480px' }}>
+            <p className="calm-sub truncate" style={{ maxWidth: '520px' }}>
               {quote.title}
             </p>
           </div>
-        </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <HowToUseGuide moduleKey="quote-detail" title="How This Quote Page Works" content={QUOTE_DETAIL_HOWTO} />
           <button onClick={handleEmailClient} disabled={sendingEmail} className="btn btn-primary btn-sm">
             {sendingEmail ? <Loader2 size={14} className="animate-pulse" /> : <Mail size={14} />}
@@ -377,6 +376,7 @@ export default function QuoteDetailPage({ params }: { params: Promise<Params> })
             {downloadingPdf ? <Loader2 size={14} className="animate-pulse" /> : <Download size={14} />}
             Download PDF
           </button>
+          </div>
         </div>
       </div>
 

@@ -147,36 +147,39 @@ export default function UserProfilePage() {
   if (!user) return <div style={{ padding: '2rem' }}>User not found</div>;
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          {user.name}'s Profile
-          <HelpIcon title="User Profile" content={{
-            what: 'One team member\'s account details: contact info on the Profile tab, and payroll deductions (TDS, PF, ESI) on the Compensation tab.',
-            why: 'The deduction percentages set here are used by Payroll when this person\'s salary is calculated.',
-            when: 'Open this page to check someone\'s details or to update their salary deductions after HR/Finance confirms new figures.',
-          }} />
-        </h1>
+    <div className="calm-page" style={{ gap: '20px' }}>
+      <div className="calm-head">
+        <div>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            {user.name}&apos;s Profile
+            <HelpIcon title="User Profile" content={{
+              what: 'One team member\'s account details: contact info on the Profile tab, and payroll deductions (TDS, PF, ESI) on the Compensation tab.',
+              why: 'The deduction percentages set here are used by Payroll when this person\'s salary is calculated.',
+              when: 'Open this page to check someone\'s details or to update their salary deductions after HR/Finance confirms new figures.',
+            }} />
+          </h1>
+          <p className="calm-sub">Team profile, reporting lines, and payroll deduction rates</p>
+        </div>
         <HowToUseGuide moduleKey="user-detail" title="How This Profile Page Works" content={USER_DETAIL_HOWTO} />
       </div>
 
-      <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--border)', marginBottom: '1.5rem' }}>
+      <div className="seg" style={{ alignSelf: 'flex-start' }}>
         <button
           onClick={() => setActiveTab('profile')}
-          style={{ padding: '0.5rem 1rem', borderBottom: activeTab === 'profile' ? '2px solid var(--accent)' : 'none', fontWeight: activeTab === 'profile' ? 600 : 400 }}
+          className={`seg-btn ${activeTab === 'profile' ? 'active' : ''}`}
         >
           Profile
         </button>
         <button
           onClick={() => setActiveTab('compensation')}
-          style={{ padding: '0.5rem 1rem', borderBottom: activeTab === 'compensation' ? '2px solid var(--accent)' : 'none', fontWeight: activeTab === 'compensation' ? 600 : 400 }}
+          className={`seg-btn ${activeTab === 'compensation' ? 'active' : ''}`}
         >
           Compensation
         </button>
       </div>
 
       {activeTab === 'profile' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.875rem' }}>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', fontSize: '0.875rem', maxWidth: 640 }}>
           <p>Email: {user.email}</p>
           <p>Employee ID: {user.employee_id || 'N/A'}</p>
           <p>Phone: {user.phone || 'N/A'}</p>

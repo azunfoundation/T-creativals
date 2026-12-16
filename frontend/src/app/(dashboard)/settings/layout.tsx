@@ -31,7 +31,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
   ];
 
   return (
-    <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 1rem' }}>
+    <div className="calm-page" style={{ padding: 0 }}>
       
       {/* Inject custom CSS for responsive behavior */}
       <style dangerouslySetInnerHTML={{ __html: `
@@ -114,23 +114,23 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             width: 240px;
             flex-shrink: 0;
             background: var(--surface);
-            border: 1px solid var(--border);
+            border: 1px solid transparent;
             border-radius: var(--radius-lg);
             padding: 0.75rem;
             gap: 0.25rem;
-            box-shadow: var(--shadow-sm);
+            box-shadow: var(--shadow-card);
           }
 
           .settings-nav-item {
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            padding: 0.6rem 0.875rem;
+            padding: 0.625rem 0.875rem;
             color: var(--text-secondary);
             font-size: 0.875rem;
             font-weight: 500;
             text-decoration: none;
-            border-radius: var(--radius-md);
+            border-radius: 12px;
             transition: all 0.15s ease;
           }
 

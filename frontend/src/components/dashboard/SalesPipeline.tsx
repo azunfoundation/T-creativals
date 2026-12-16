@@ -93,7 +93,7 @@ export default function SalesPipeline({ salesPipeline, canViewSales, isProjectSc
       </div>
 
       {/* Funnel Metrics */}
-      <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.75rem', marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem' }}>
+      <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '0.75rem', marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.75rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
           <span>Overall Conversion</span>
           <span style={{ fontWeight: 600, color: 'var(--success)' }}>{overallConversion}%</span>

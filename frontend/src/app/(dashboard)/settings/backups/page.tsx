@@ -150,18 +150,20 @@ export default function BackupsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Database size={18} style={{ color: 'var(--accent)' }} />
-          <h1 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Backups &amp; Recovery</h1>
-          <HelpIcon
-            title="Backups & Recovery"
-            content={{
-              what: 'Full database snapshots (Database Backups) and individually deleted records (Recovery Bin) that can be brought back.',
-              why: 'Backups protect against a bad restore or corruption; the Recovery Bin protects against accidentally deleting a single record.',
-              when: 'Restoring a backup overwrites the entire live database — use it only to undo a serious incident. Use the Recovery Bin to undo a single accidental delete.',
-            }}
-          />
+      <div className="calm-head">
+        <div>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            Backups &amp; Recovery
+            <HelpIcon
+              title="Backups & Recovery"
+              content={{
+                what: 'Full database snapshots (Database Backups) and individually deleted records (Recovery Bin) that can be brought back.',
+                why: 'Backups protect against a bad restore or corruption; the Recovery Bin protects against accidentally deleting a single record.',
+                when: 'Restoring a backup overwrites the entire live database — use it only to undo a serious incident. Use the Recovery Bin to undo a single accidental delete.',
+              }}
+            />
+          </h1>
+          <p className="calm-sub">Database snapshots and deleted-record recovery</p>
         </div>
         <HowToUseGuide
           moduleKey="settings_backups"
@@ -422,7 +424,7 @@ export default function BackupsPage() {
           </div>
 
           {/* SAFEKEEPING / INTEGRITY CHECKS INFO */}
-          <div className="card" style={{ background: 'color-mix(in srgb, var(--accent) 5%, transparent)', border: '1px solid var(--border)' }}>
+          <div className="card" style={{ background: 'var(--accent-subtle)' }}>
             <h3 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <HelpCircle size={14} style={{ color: 'var(--accent)' }} /> Recovery Precautions
             </h3>

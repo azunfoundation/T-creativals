@@ -342,149 +342,132 @@ export default function ServicesPage() {
   }
 
   return (
-    <div className="pb-12 max-w-[1600px] mx-auto">
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#12121a] shadow-sm mb-6 flex items-center">
-        <div className="p-6 md:p-8 flex-1 z-10 relative">
-          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-violet-500/5 to-transparent pointer-events-none" />
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 mb-2">
-            Service Catalog & Packages
+    <div className="calm-page" style={{ paddingBottom: '2rem' }}>
+      {/* Header */}
+      <header className="calm-head">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Services</h1>
             <HelpIcon title="Service Catalog & Packages" content={{
               what: 'Your master price list — every service you sell and every bundled package.',
               why: 'Quotes and invoices pull their line items from this catalog.',
               when: 'Set it up once, then update whenever you add an offering or change a rate.',
             }} />
-          </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-xl mb-6">
-            Manage your service lines, pricing models, and client bundled packages.
+          </div>
+          <p className="text-sm text-secondary" style={{ marginTop: '0.25rem' }}>
+            Manage your service lines, pricing models, and bundled packages.
           </p>
-          <div className="flex gap-3 relative z-20">
-            <HowToUseGuide moduleKey="services" title="How the Service Catalog Works" content={SERVICES_HOWTO} />
-            {canManage && (
-              <button
-                onClick={() => setCategoryModalOpen(true)}
-                className="btn btn-secondary flex items-center gap-1.5"
-              >
-                <Tag size={15} /> Manage Categories
-              </button>
-            )}
-            {canManage && (activeTab === 'services' ? (
-              <button
-                onClick={() => { setEditService(null); setServiceModalOpen(true); }}
-                className="btn btn-primary flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus size={16} /> New Service
-              </button>
-            ) : (
-              <button
-                onClick={() => { setEditPackage(null); setPackageModalOpen(true); }}
-                className="btn btn-primary flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus size={16} /> New Package
-              </button>
-            ))}
-          </div>
         </div>
-        <HeaderIllustration />
-      </div>
+        <div className="calm-head-actions">
+          <HowToUseGuide moduleKey="services" title="How the Service Catalog Works" content={SERVICES_HOWTO} />
+          {canManage && (
+            <button
+              onClick={() => setCategoryModalOpen(true)}
+              className="btn home-btn-ghost"
+            >
+              <Tag size={15} /> Categories
+            </button>
+          )}
+          {canManage && (activeTab === 'services' ? (
+            <button
+              onClick={() => { setEditService(null); setServiceModalOpen(true); }}
+              className="btn btn-primary"
+            >
+              <Plus size={16} strokeWidth={2.5} /> New service
+            </button>
+          ) : (
+            <button
+              onClick={() => { setEditPackage(null); setPackageModalOpen(true); }}
+              className="btn btn-primary"
+            >
+              <Plus size={16} strokeWidth={2.5} /> New package
+            </button>
+          ))}
+        </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6">
         {/* Left Content Column */}
-        <div className="space-y-6 min-w-0">
-          {/* Tabs row */}
-          <div className="flex border-b border-zinc-200 dark:border-zinc-800" style={{ gap: '1.5rem', marginBottom: '1.5rem' }}>
-            <button
-              onClick={() => { setActiveTab('services'); setSearchQuery(''); setSelectedCategoryFilter('all'); }}
-              className={`pb-3 text-sm font-semibold transition-colors relative ${activeTab === 'services' ? 'text-violet-600 dark:text-violet-400' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300'}`}
-            >
-              Services by Category
-              {activeTab === 'services' && (
-                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-violet-600 dark:bg-violet-400 rounded-t-full" />
-              )}
-            </button>
-            <button
-              onClick={() => { setActiveTab('packages'); setSearchQuery(''); }}
-              className={`pb-3 text-sm font-semibold transition-colors relative ${activeTab === 'packages' ? 'text-violet-600 dark:text-violet-400' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300'}`}
-            >
-              Bundled Packages
-              {activeTab === 'packages' && (
-                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-violet-600 dark:bg-violet-400 rounded-t-full" />
-              )}
-            </button>
-          </div>
+        <div className="space-y-5 min-w-0">
+          {/* Tabs + Search + Sort Row */}
+          <div className="calm-toolbar">
+            <div className="seg" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'services'}
+                onClick={() => { setActiveTab('services'); setSearchQuery(''); setSelectedCategoryFilter('all'); }}
+                className={`seg-item${activeTab === 'services' ? ' active' : ''}`}
+              >
+                Services <span className="seg-count">{rawServices.length}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'packages'}
+                onClick={() => { setActiveTab('packages'); setSearchQuery(''); }}
+                className={`seg-item${activeTab === 'packages' ? ' active' : ''}`}
+              >
+                Packages <span className="seg-count">{packagesList.length}</span>
+              </button>
+            </div>
 
-          {/* Filters, Search & Sort Row */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-6">
-            {activeTab === 'services' && (
-              <div className="flex flex-wrap gap-2 items-center">
-                <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mr-2">Filter Category:</span>
-                <button
-                  onClick={() => setSelectedCategoryFilter('all')}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                    selectedCategoryFilter === 'all'
-                      ? 'bg-violet-600 text-white shadow-md shadow-violet-500/20'
-                      : 'bg-transparent border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                  }`}
-                >
-                  All Categories
-                </button>
-                {categories.map((cat: ServiceCategory) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setSelectedCategoryFilter(cat.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                      selectedCategoryFilter === cat.id
-                        ? 'bg-violet-600 text-white shadow-md shadow-violet-500/20'
-                        : 'bg-transparent border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                  }`}
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-                {hasUncategorized && (
-                  <button
-                    onClick={() => setSelectedCategoryFilter('uncategorized')}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                      selectedCategoryFilter === 'uncategorized'
-                        ? 'bg-violet-600 text-white shadow-md shadow-violet-500/20'
-                        : 'bg-transparent border border-dashed border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                    }`}
-                  >
-                    Uncategorized
-                  </button>
-                )}
-              </div>
-            )}
-            <div className="flex flex-1 justify-end items-center gap-3 min-w-[300px]">
-              <div className="relative w-full max-w-[260px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+            <div className="calm-toolbar-right">
+              <div className="calm-search" style={{ width: 220 }}>
+                <Search size={15} className="calm-search-icon" />
                 <input
                   type="text"
-                  placeholder={activeTab === 'services' ? "Search services..." : "Search packages..."}
+                  placeholder={activeTab === 'services' ? 'Find a service' : 'Find a package'}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-white dark:bg-[#1a1a24] border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all shadow-sm"
+                  className="calm-search-input"
                 />
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-zinc-500 font-medium whitespace-nowrap">Sort by</span>
-                <div className="relative">
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    className="appearance-none bg-white dark:bg-[#1a1a24] border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm text-zinc-900 dark:text-zinc-100 py-2 pl-3 pr-8 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all shadow-sm font-semibold cursor-pointer"
-                  >
-                    <option value="newest">Newest</option>
-                    <option value="oldest">Oldest</option>
-                    <option value="name">Name A-Z</option>
-                    <option value="price_asc">Price Low-High</option>
-                    <option value="price_desc">Price High-Low</option>
-                  </select>
-                  <SlidersHorizontal className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none" />
-                </div>
-              </div>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="form-input"
+                style={{ width: '150px', height: '38px', borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
+              >
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+                <option value="name">Name A-Z</option>
+                <option value="price_asc">Price low-high</option>
+                <option value="price_desc">Price high-low</option>
+              </select>
             </div>
           </div>
+
+          {activeTab === 'services' && (
+            <div className="seg" style={{ maxWidth: '100%', overflowX: 'auto' }}>
+              <button
+                type="button"
+                onClick={() => setSelectedCategoryFilter('all')}
+                className={`seg-item${selectedCategoryFilter === 'all' ? ' active' : ''}`}
+              >
+                All categories
+              </button>
+              {categories.map((cat: ServiceCategory) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategoryFilter(cat.id)}
+                  className={`seg-item${selectedCategoryFilter === cat.id ? ' active' : ''}`}
+                >
+                  {cat.name}
+                </button>
+              ))}
+              {hasUncategorized && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategoryFilter('uncategorized')}
+                  className={`seg-item${selectedCategoryFilter === 'uncategorized' ? ' active' : ''}`}
+                >
+                  Uncategorized
+                </button>
+              )}
+            </div>
+          )}
 
           {activeTab === 'services' && (
             <div className="space-y-8">
@@ -696,48 +679,39 @@ export default function ServicesPage() {
         </div>
 
         {/* Right Sidebar Column */}
-        <div className="space-y-4">
-          <div className="bg-white dark:bg-[#1a1a24] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
-              <PackageIcon className="w-6 h-6 text-violet-600 dark:text-violet-400" />
-            </div>
+        <div className="space-y-3.5">
+          <div className="card sum-card">
+            <span className="home-ic tone-accent"><PackageIcon size={19} /></span>
             <div>
-              <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Total Services</div>
-              <div className="text-2xl font-black text-zinc-900 dark:text-zinc-100 leading-none">{rawServices.length}</div>
-              <div className="text-xs text-zinc-400 mt-1">Active across all categories</div>
+              <div className="sum-card-num">{rawServices.length}</div>
+              <div className="sum-card-lbl">Services</div>
             </div>
           </div>
           
-          <div className="bg-white dark:bg-[#1a1a24] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
-              <Tag className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-            </div>
+          <div className="card sum-card">
+            <span className="home-ic tone-success"><Tag size={19} /></span>
             <div>
-              <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Categories</div>
-              <div className="text-2xl font-black text-zinc-900 dark:text-zinc-100 leading-none">{categories.length}</div>
-              <div className="text-xs text-zinc-400 mt-1">Service categories</div>
+              <div className="sum-card-num">{categories.length}</div>
+              <div className="sum-card-lbl">Categories</div>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#1a1a24] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center flex-shrink-0">
-              <CircleDollarSign className="w-6 h-6 text-orange-600 dark:text-orange-400" />
-            </div>
+          <div className="card sum-card">
+            <span className="home-ic tone-warning"><CircleDollarSign size={19} /></span>
             <div>
-              <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Price Range</div>
-              <div className="text-xl font-black text-zinc-900 dark:text-zinc-100 leading-none tracking-tight">
+              <div className="sum-card-num" style={{ fontSize: '1.1875rem' }}>
                 {rawServices.length > 0 
-                  ? `${formatKOrL(Math.min(...rawServices.map((s: Service) => s.base_price || 0)))} - ${formatKOrL(Math.max(...rawServices.map((s: Service) => s.base_price || 0)))}`
+                  ? `${formatKOrL(Math.min(...rawServices.map((s: Service) => s.base_price || 0)))} – ${formatKOrL(Math.max(...rawServices.map((s: Service) => s.base_price || 0)))}`
                   : '₹0'}
               </div>
-              <div className="text-xs text-zinc-400 mt-1">Across all services</div>
+              <div className="sum-card-lbl">Price range</div>
             </div>
           </div>
 
-          <div className="bg-violet-50/50 dark:bg-violet-900/10 border border-violet-100 dark:border-violet-900/30 rounded-xl p-5 shadow-sm mt-6">
-            <h3 className="font-bold text-violet-900 dark:text-violet-100 flex items-center gap-2 mb-4">
-              <Lightbulb className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-              Quick Tips
+          <div className="card" style={{ padding: '1.25rem' }}>
+            <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.875rem' }}>
+              <Lightbulb size={16} style={{ color: 'var(--accent)' }} />
+              Quick tips
             </h3>
             <ul className="space-y-3 mb-5">
               <li className="flex items-start gap-2.5">

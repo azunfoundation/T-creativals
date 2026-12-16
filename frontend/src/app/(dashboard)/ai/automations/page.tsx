@@ -168,38 +168,33 @@ export default function AiAutomationsPage() {
   };
 
   return (
-    <div style={{ padding: '1.5rem', background: 'var(--background)', minHeight: '100%', borderRadius: 'var(--radius-xl)' }}>
+    <div className="calm-page">
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+      <header className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-            <Sliders size={24} color="var(--accent)" /> AI Automations Engine
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Automations</h1>
             <HelpIcon title="AI Automations" content={{
               what: 'Rules that run by themselves: when a platform event happens (a lead, invoice, task, or project changes), the rule can create a task or send an alert.',
               why: 'Routine reactions — like "make a follow-up task whenever a lead becomes qualified" — happen instantly and never get forgotten.',
               when: 'Set one up whenever you notice the team doing the same manual step after the same event.',
             }} />
-          </h1>
+          </div>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-            Configure smart, reactive rules that automatically run tasks and trigger alerts when platform states change.
+            Configure reactive rules that create tasks and trigger alerts automatically.
           </p>
         </div>
         
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+        <div className="calm-head-actions">
           <HowToUseGuide moduleKey="ai-automations" title="How AI Automations Work" content={AUTOMATIONS_HOWTO} />
           <button
             onClick={() => setShowCreateModal(true)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '0.5rem',
-              padding: '0.625rem 1rem', background: 'var(--accent)', color: '#fff',
-              borderRadius: 'var(--radius-md)', fontSize: '0.875rem', fontWeight: 600,
-              boxShadow: 'var(--shadow-glow)',
-            }}
+            className="btn btn-primary"
           >
-            <Plus size={16} /> Create Rule
+            <Plus size={16} strokeWidth={2.5} /> Create rule
           </button>
         </div>
-      </div>
+      </header>
 
       {isError && (
         <div style={{

@@ -283,28 +283,30 @@ export default function ClientDetailPage() {
   ];
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+    <div className="calm-page" style={{ gap: '20px' }}>
 
       {/* Header */}
-      <div>
-        <Link href="/clients" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
-          <ArrowLeft size={14} /> All Clients
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <Link href="/clients" className="calm-back">
+          <ArrowLeft size={15} /> Back to Clients
         </Link>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
+        <div className="calm-head">
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', flexWrap: 'wrap' }}>
-              <Building2 size={22} className="text-accent" />
-              <h1 style={{ fontSize: '1.375rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+              <div className="home-ic" style={{ width: 34, height: 34, borderRadius: 10 }}>
+                <Building2 size={17} />
+              </div>
+              <h1 className="calm-title">
                 {client.company_name || client.name}
               </h1>
               <StatusBadge status={client.status} />
               {client.is_client_portal_user ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.625rem', fontWeight: 700, padding: '0.2rem 0.55rem', borderRadius: 999, background: 'var(--success-subtle)', color: 'var(--success)' }}>
-                  <Shield size={10} /> PORTAL ON
+                <span className="badge badge-success">
+                  <Shield size={10} /> Portal On
                 </span>
               ) : (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.625rem', fontWeight: 700, padding: '0.2rem 0.55rem', borderRadius: 999, background: 'var(--surface-elevated)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
-                  <Shield size={10} /> PORTAL OFF
+                <span className="badge badge-muted">
+                  <Shield size={10} /> Portal Off
                 </span>
               )}
               <HelpIcon title="Client record" content={{
@@ -313,7 +315,7 @@ export default function ClientDetailPage() {
                 when: 'Money figures are lifetime totals across all their invoices, converted to INR.',
               }} />
             </div>
-            <div style={{ display: 'flex', gap: '1rem', marginTop: '0.375rem', fontSize: '0.8125rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
+            <div className="calm-sub" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginTop: '6px' }}>
               {client.company_name && <span>{client.name}</span>}
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Mail size={13} /> {client.email}</span>
               {client.phone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Phone size={13} /> {client.phone}</span>}
@@ -322,12 +324,12 @@ export default function ClientDetailPage() {
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
             <HowToUseGuide moduleKey="clients-detail" title="How the Client Page Works" content={CLIENT_DETAIL_HOWTO} />
             {canEdit && (
-              <button onClick={openEdit} className="btn btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <button onClick={openEdit} className="btn btn-secondary">
                 <Edit2 size={14} /> Edit Client
               </button>
             )}
             {canDelete && (
-              <button onClick={() => setShowDeleteConfirm(true)} className="btn btn-secondary text-danger" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <button onClick={() => setShowDeleteConfirm(true)} className="btn btn-secondary text-danger">
                 <Trash2 size={14} /> Delete
               </button>
             )}
@@ -337,7 +339,7 @@ export default function ClientDetailPage() {
 
       {/* Money summary */}
       {canViewFinancials && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="sumrow">
           <div className="kpi-card">
             <span className="kpi-label">Lifetime Billed <HelpIcon text="Total of every invoice ever issued to this client (approved, sent, paid, partially paid, or overdue), converted to INR." size={11} /></span>
             <span className="kpi-value">{formatCurrency(totals.total_billed)}</span>
@@ -356,25 +358,17 @@ export default function ClientDetailPage() {
       )}
 
       {/* Tabs */}
-      <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', overflowX: 'auto' }}>
+      <div className="seg" style={{ alignSelf: 'flex-start', overflowX: 'auto', maxWidth: '100%' }}>
         {tabs.map(t => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '0.75rem 1rem', whiteSpace: 'nowrap',
-              borderWidth: '0 0 2px 0',
-              borderStyle: 'solid',
-              borderColor: tab === t.key ? 'var(--accent)' : 'transparent',
-              color: tab === t.key ? 'var(--text-primary)' : 'var(--text-secondary)',
-              fontWeight: 600, fontSize: '0.8125rem', cursor: 'pointer', background: 'none',
-            }}
+            className={`seg-btn ${tab === t.key ? 'active' : ''}`}
           >
             <t.icon size={14} />
             {t.label}
             {t.count !== undefined && (
-              <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>({t.count})</span>
+              <span className="seg-c">{t.count}</span>
             )}
           </button>
         ))}

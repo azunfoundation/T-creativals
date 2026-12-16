@@ -421,19 +421,16 @@ function InvoiceBuilderForm() {
   };
 
   return (
-    <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      {/* Back button */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <Link href="/invoices" className="btn btn-secondary btn-icon" style={{ padding: '0.5rem' }}>
-          <ArrowLeft size={16} />
-        </Link>
-        <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Back to Invoices</span>
-      </div>
+    <div className="calm-page" style={{ gap: '20px' }}>
+      <Link href="/invoices" className="calm-back">
+        <ArrowLeft size={15} />
+        Back to Invoices
+      </Link>
 
       {/* Header */}
-      <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+      <div className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             Create Client Invoice
             <HelpIcon title="Creating an Invoice" content={{
               what: 'A form for building a new bill: pick the client, list what you are charging for, and the totals with GST are calculated automatically.',
@@ -441,7 +438,7 @@ function InvoiceBuilderForm() {
               when: 'Create one when work or a milestone is agreed. If a quote was already approved, use "Convert Approved Quotation" to prefill everything.',
             }} />
           </h1>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+          <p className="calm-sub">
             Draft a custom client invoice or import line items and scope agreements directly from a pre-approved quotation.
           </p>
         </div>
@@ -449,10 +446,10 @@ function InvoiceBuilderForm() {
       </div>
 
       {/* Pre-fill toolbar */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
+      <div className="card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-primary)' }}>
-          <FileText size={18} className="text-accent" />
-          <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Convert Approved Quotation</span>
+          <FileText size={17} className="text-accent" />
+          <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Convert Approved Quotation</span>
           <HelpIcon text="Pick an approved quote to auto-fill the client, line items, currency, and terms — no retyping needed." />
         </div>
         <div>
@@ -461,7 +458,7 @@ function InvoiceBuilderForm() {
               if (e.target.value) loadQuoteDetails(Number(e.target.value));
             }}
             className="form-input"
-            style={{ width: 'auto', minWidth: '240px', padding: '0.375rem 0.75rem', fontSize: '0.875rem' }}
+            style={{ width: 'auto', minWidth: '240px', padding: '0.5rem 0.875rem', fontSize: '0.84375rem', borderRadius: '999px' }}
           >
             <option value="">-- Choose Quote to Prefill --</option>
             {quotesList

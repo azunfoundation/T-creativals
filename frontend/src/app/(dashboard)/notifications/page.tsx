@@ -255,14 +255,14 @@ export default function NotificationsPage() {
             return (
               <div
                 key={alert.id}
+                className="card"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '1rem',
-                  padding: '1rem',
-                  borderRadius: '12px',
-                  background: alert.read ? 'transparent' : 'var(--surface-elevated)',
-                  border: '1px solid var(--border)',
+                  padding: '1rem 1.25rem',
+                  borderRadius: '18px',
+                  background: alert.read ? 'var(--surface)' : 'var(--surface-elevated)',
                   transition: 'all 0.2s',
                   position: 'relative',
                 }}
@@ -370,26 +370,22 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem', padding: '1rem' }}>
+    <div className="calm-page">
       
       {/* Title Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+      <header className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Bell size={24} style={{ color: 'var(--accent)' }} />
-            Notification Center
-          </h1>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Manage and view all your system and project notifications in one place.
+          <h1 className="calm-title">Notifications</h1>
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+            Manage and review all system and project notifications.
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="calm-head-actions">
           <button
             onClick={() => refetch()}
             disabled={isRefetching}
-            className="btn btn-secondary"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', padding: '0.5rem 0.75rem' }}
+            className="btn home-btn-ghost"
           >
             <RefreshCw size={14} className={isRefetching ? 'animate-spin' : ''} />
             Refresh
@@ -399,14 +395,13 @@ export default function NotificationsPage() {
             <button
               onClick={() => markAllReadMutation.mutate()}
               className="btn btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', padding: '0.5rem 0.75rem' }}
             >
               <CheckCheck size={14} />
-              Mark All Read
+              Mark all read
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       {/* Main Page Layout Grid (Split Sidebar and List) */}
       <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">

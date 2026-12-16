@@ -177,17 +177,19 @@ export default function GeneralSettingsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Building2 size={18} style={{ color: 'var(--accent)' }} />
-          <h1 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>General Settings</h1>
-          <HelpIcon
-            title="General Settings"
-            content={{
-              what: 'Your company profile, default tax rate, and which currencies the platform can bill in.',
-              why: 'These values appear on every quote, invoice, and payslip PDF, and drive default tax/currency calculations platform-wide.',
-            }}
-          />
+      <div className="calm-head">
+        <div>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            General Settings
+            <HelpIcon
+              title="General Settings"
+              content={{
+                what: 'Your company profile, default tax rate, and which currencies the platform can bill in.',
+                why: 'These values appear on every quote, invoice, and payslip PDF, and drive default tax/currency calculations platform-wide.',
+              }}
+            />
+          </h1>
+          <p className="calm-sub">Company profile, default tax rates, and billing currencies</p>
         </div>
         <HowToUseGuide
           moduleKey="settings_general"

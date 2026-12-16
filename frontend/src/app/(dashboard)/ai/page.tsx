@@ -583,13 +583,13 @@ export default function AiPage() {
   return (
     <div 
       onDragOver={handleDragOver}
+      className="card"
       style={{
         display: 'flex',
-        height: 'calc(100vh - var(--topbar-height) - 1.5rem)',
-        background: 'var(--background)',
-        borderRadius: 'var(--radius-xl)',
+        height: 'calc(100vh - var(--topbar-height) - 4.5rem)',
+        padding: 0,
         overflow: 'hidden',
-        border: '1px solid var(--border)',
+        position: 'relative',
       }}
     >
       {/* ── Drag & Drop Overlay ── */}
@@ -599,9 +599,9 @@ export default function AiPage() {
           onDrop={handleDrop}
           style={{
             position: 'absolute', inset: 0,
-            background: 'rgba(124, 58, 237, 0.15)',
+            background: 'rgba(109, 74, 255, 0.14)',
             border: '2px dashed var(--accent)',
-            backdropFilter: 'blur(4px)',
+            backdropFilter: 'blur(6px)',
             zIndex: 90,
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
             gap: '1rem',
@@ -615,29 +615,20 @@ export default function AiPage() {
 
       {/* ── Left Sidebar (Conversations List) ── */}
       <aside style={{
-        width: 320,
+        width: 300,
         background: 'var(--surface)',
-        borderRight: '1px solid var(--border)',
+        borderRight: '1px solid var(--border-subtle)',
         display: 'flex', flexDirection: 'column',
       }}>
         {/* Search & Actions */}
-        <div style={{ padding: '1rem', borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <button
             onClick={() => createChatMutation.mutate('New Chat')}
             disabled={createChatMutation.isPending}
-            style={{
-              width: '100%',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-              padding: '0.625rem',
-              background: 'var(--accent)', color: '#fff',
-              borderRadius: 'var(--radius-md)',
-              fontSize: '0.875rem', fontWeight: 600,
-              boxShadow: 'var(--shadow-glow)',
-              opacity: createChatMutation.isPending ? 0.6 : 1,
-              transition: 'opacity 0.15s',
-            }}
+            className="btn btn-primary"
+            style={{ width: '100%' }}
           >
-            <Plus size={16} /> New Chat
+            <Plus size={16} strokeWidth={2.5} /> New chat
           </button>
           
           <div style={{ position: 'relative' }}>

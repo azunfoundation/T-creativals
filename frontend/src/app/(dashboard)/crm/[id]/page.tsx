@@ -388,26 +388,26 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
   };
 
   return (
-    <div style={{ maxWidth: '100%', margin: '0 auto' }}>
-      
+    <div className="calm-page" style={{ gap: '20px' }}>
+
       {/* ── Breadcrumb Header ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
-        <Link href="/crm" className="btn btn-secondary btn-icon" style={{ borderRadius: '50%', padding: '0.375rem' }}>
-          <ArrowLeft size={16} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <Link href="/crm" className="calm-back">
+          <ArrowLeft size={15} /> Back to CRM
         </Link>
-        <div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Leads / Details</span>
-          <h1 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1px' }}>
-            {lead.company_name}
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: stages.find(s => s.id === lead.stage_id)?.color || 'var(--accent)' }} />
-            <HelpIcon title="Lead Detail" content={{
-              what: 'The full record for this one lead: contacts and details on the left, the activity timeline in the middle, and pipeline actions on the right.',
-              why: 'Anyone on the team can open this page and instantly see the whole history of the deal and what happens next.',
-              when: 'Come here after every call, message, or meeting with this lead to log it and schedule the next follow-up.',
-            }} />
-          </h1>
-        </div>
-        <div style={{ marginLeft: 'auto' }}>
+        <div className="calm-head">
+          <div>
+            <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              {lead.company_name}
+              <span style={{ width: 9, height: 9, borderRadius: '50%', background: stages.find(s => s.id === lead.stage_id)?.color || 'var(--accent)' }} />
+              <HelpIcon title="Lead Detail" content={{
+                what: 'The full record for this one lead: contacts and details on the left, the activity timeline in the middle, and pipeline actions on the right.',
+                why: 'Anyone on the team can open this page and instantly see the whole history of the deal and what happens next.',
+                when: 'Come here after every call, message, or meeting with this lead to log it and schedule the next follow-up.',
+              }} />
+            </h1>
+            <p className="calm-sub">Lead profile, timeline, and follow-up pipeline</p>
+          </div>
           <HowToUseGuide moduleKey="crm-lead-detail" title="How the Lead Page Works" content={CRM_LEAD_DETAIL_HOWTO} />
         </div>
       </div>

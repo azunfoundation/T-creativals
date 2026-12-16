@@ -11,28 +11,29 @@ export function EmptyState({ title, description, icon, action }: EmptyStateProps
   return (
     <div
       role="status"
+      className="card"
       style={{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '3rem 1.5rem',
+        padding: '3.25rem 1.5rem',
         textAlign: 'center',
-        background: 'var(--surface)',
-        border: '1px dashed var(--border)',
-        borderRadius: 'var(--radius-lg)',
         color: 'var(--text-muted)',
       }}
     >
       {icon && (
-        <div style={{ marginBottom: '1rem', fontSize: '3rem', opacity: 0.5 }}>
+        <div
+          className="home-ic tone-muted"
+          style={{ width: 52, height: 52, borderRadius: 16, marginBottom: '1rem' }}
+        >
           {icon}
         </div>
       )}
-      <h3 style={{ fontSize: '1.0625rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+      <h3 style={{ fontSize: '1.0625rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.375rem' }}>
         {title}
       </h3>
-      <p style={{ maxWidth: '400px', marginBottom: action ? '1.5rem' : 0, lineHeight: 1.5, fontSize: '0.875rem' }}>
+      <p style={{ maxWidth: '400px', marginBottom: action ? '1.25rem' : 0, lineHeight: 1.5, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
         {description}
       </p>
       {action && <div>{action}</div>}

@@ -430,32 +430,29 @@ function QuoteBuilderForm() {
   const leads = leadsRes || [];
 
   return (
-    <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      {/* Breadcrumb / Back */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <Link href="/quotes" className="btn btn-secondary btn-icon" style={{ padding: '0.375rem' }}>
-          <ArrowLeft size={16} />
-        </Link>
-        <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Back to Quotes</span>
-      </div>
+    <div className="calm-page" style={{ gap: '20px' }}>
+      <Link href="/quotes" className="calm-back">
+        <ArrowLeft size={15} />
+        Back to Quotes
+      </Link>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+      <div className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+          <h1 className="calm-title">
             {isEdit ? 'Modify Quotation' : 'Create Quotation Proposal'}
           </h1>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+          <p className="calm-sub">
             {isEdit ? `Editing drafted Quote #${editQuote?.quote_number || editId}` : 'Add custom service scope details, discount coupon terms, and compute taxes dynamically.'}
           </p>
         </div>
         <HowToUseGuide moduleKey="quotes-create" title="How the Quote Builder Works" content={QUOTES_CREATE_HOWTO} />
       </div>
 
-      <form onSubmit={handleSaveQuote} className="space-y-6" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <form onSubmit={handleSaveQuote} className="space-y-6" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         {/* Core Settings Card */}
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <h2 style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+          <h2 style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-muted)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.625rem' }}>
             1. Quote Details
           </h2>
           

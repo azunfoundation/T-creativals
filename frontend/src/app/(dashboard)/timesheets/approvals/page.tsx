@@ -7,7 +7,7 @@ import { useModal } from '@/providers/ModalProvider';
 import { useToast } from '@/hooks/useToast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Check, X, AlertOctagon, Filter, ThumbsUp, ThumbsDown
+  Check, X, AlertOctagon, Filter, ThumbsUp, ThumbsDown, Clock, CheckCircle, XCircle
 } from 'lucide-react';
 import {
   timesheets as timesheetsApi,
@@ -210,59 +210,74 @@ export default function TimesheetApprovalsPage() {
   }, [timesheets]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+    <div className="calm-page" style={{ height: '100%', overflow: 'hidden' }}>
       
       {/* ── Page Header ── */}
-      <div style={{ marginBottom: '1.25rem', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+      <header className="calm-head" style={{ flexShrink: 0 }}>
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            Timesheet Approvals
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Timesheet approvals</h1>
             <HelpIcon title="Timesheet Approvals" content={{
               what: 'The queue of hours your team has submitted, waiting on your decision.',
               why: 'Approving locks the entry in as billable/actual hours for the project; rejecting sends it back to the employee to correct.',
               when: 'Review regularly — old unapproved entries here delay accurate project profitability and payroll figures.',
             }} />
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '2px' }}>
-            PM Hub: Audit team hours logging, review billable deliverables, and process pipeline entries.
+          </div>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
+            Audit team hours and approve or reject submitted entries.
           </p>
         </div>
         <HowToUseGuide moduleKey="timesheet-approvals" title="How Timesheet Approvals Work" content={APPROVALS_HOWTO} />
-      </div>
+      </header>
 
       {loadError && (
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: '0.5rem',
-          background: 'var(--danger-subtle)', border: '1px solid var(--danger)', color: 'var(--danger)',
-          borderRadius: 'var(--radius-md)', padding: '0.75rem 1rem', marginBottom: '1rem', fontSize: '0.8125rem', flexShrink: 0
-        }}>
-          <AlertOctagon size={16} />
-          Couldn't load approval data. Check your connection and refresh the page.
+        <div className="home-error" role="alert" style={{ flexShrink: 0 }}>
+          <span><AlertOctagon size={16} /> Couldn&apos;t load approval data. Check your connection and refresh the page.</span>
         </div>
       )}
 
-      {/* ── Metrics Grid ── */}
-      <div className="kpi-grid kpi-grid-3" style={{ marginBottom: '1.5rem', gap: '0.75rem', flexShrink: 0 }}>
-        <div className="kpi-card" style={{ borderLeft: '4px solid var(--accent)' }}>
-          <span className="kpi-label">Pending Approval</span>
-          <div className="kpi-value" style={{ color: 'var(--accent)' }}>{stats.pending}</div>
-          <span className="kpi-trend flat">Awaiting PM action</span>
-        </div>
-        <div className="kpi-card" style={{ borderLeft: '4px solid var(--success)' }}>
-          <span className="kpi-label">Total Approved</span>
-          <div className="kpi-value" style={{ color: 'var(--success)' }}>{stats.approved}</div>
-          <span className="kpi-trend up">Audit trails saved</span>
-        </div>
-        <div className="kpi-card" style={{ borderLeft: '4px solid var(--danger)' }}>
-          <span className="kpi-label">Total Rejected</span>
-          <div className="kpi-value" style={{ color: 'var(--danger)' }}>{stats.rejected}</div>
-          <span className="kpi-trend down">Requires corrections</span>
-        </div>
+      {/* ── Summary Cards ── */}
+      <div className="sumrow" style={{ flexShrink: 0 }}>
+        <button
+          type="button"
+          className={`card sum-card is-clickable${statusFilter === 'submitted' ? ' is-active' : ''}`}
+          onClick={() => setStatusFilter((prev) => (prev === 'submitted' ? '' : 'submitted'))}
+        >
+          <span className="home-ic tone-accent"><Clock size={19} /></span>
+          <div>
+            <div className="sum-card-num">{stats.pending}</div>
+            <div className="sum-card-lbl">Pending approval</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className={`card sum-card is-clickable${statusFilter === 'approved' ? ' is-active' : ''}`}
+          onClick={() => setStatusFilter((prev) => (prev === 'approved' ? '' : 'approved'))}
+        >
+          <span className="home-ic tone-success"><CheckCircle size={19} /></span>
+          <div>
+            <div className="sum-card-num">{stats.approved}</div>
+            <div className="sum-card-lbl">Approved</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className={`card sum-card is-clickable${statusFilter === 'rejected' ? ' is-active' : ''}`}
+          onClick={() => setStatusFilter((prev) => (prev === 'rejected' ? '' : 'rejected'))}
+        >
+          <span className="home-ic tone-danger"><XCircle size={19} /></span>
+          <div>
+            <div className="sum-card-num">{stats.rejected}</div>
+            <div className="sum-card-lbl">Rejected</div>
+          </div>
+        </button>
       </div>
 
-      {/* ── Advanced Filters ── */}
-      <div className="card-elevated" style={{ padding: '1rem 1.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', marginBottom: '1.25rem', flexShrink: 0 }}>
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+      {/* ── Filters ── */}
+      <div className="card" style={{ padding: '0.875rem 1.125rem', flexShrink: 0 }}>
+        <div style={{ display: 'flex', gap: '0.625rem', flexWrap: 'wrap', alignItems: 'center' }}>
           
           <Filter size={15} style={{ color: 'var(--text-muted)' }} />
 
@@ -271,9 +286,9 @@ export default function TimesheetApprovalsPage() {
             value={userFilter}
             onChange={(e) => setUserFilter(e.target.value)}
             className="form-input"
-            style={{ width: '150px', height: '36px', padding: '0 0.5rem', fontSize: '0.8125rem' }}
+            style={{ width: '160px', height: '38px', borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
           >
-            <option value="">All Employees</option>
+            <option value="">All employees</option>
             {users.map(u => (
               <option key={u.id} value={u.id}>{u.name}</option>
             ))}
@@ -284,9 +299,9 @@ export default function TimesheetApprovalsPage() {
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
             className="form-input"
-            style={{ width: '180px', height: '36px', padding: '0 0.5rem', fontSize: '0.8125rem' }}
+            style={{ width: '185px', height: '38px', borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
           >
-            <option value="">All Projects</option>
+            <option value="">All projects</option>
             {projects.map(p => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
@@ -297,10 +312,10 @@ export default function TimesheetApprovalsPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="form-input"
-            style={{ width: '130px', height: '36px', padding: '0 0.5rem', fontSize: '0.8125rem' }}
+            style={{ width: '150px', height: '38px', borderRadius: '999px', padding: '0 0.875rem', fontSize: '0.8125rem' }}
           >
-            <option value="">All Statuses</option>
-            <option value="submitted">Pending Approval</option>
+            <option value="">All statuses</option>
+            <option value="submitted">Pending approval</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
             <option value="draft">Drafts</option>

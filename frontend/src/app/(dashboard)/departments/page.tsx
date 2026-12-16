@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { departments as deptApi, users as usersApi, getApiErrorMessage } from '@/lib/api';
 import type { Department, User } from '@/lib/api';
-import { Plus, Edit2, Trash2, X, Users, Check } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Users, Check, Building2 } from 'lucide-react';
 import { getInitials } from '@/lib/utils';
 import { useToast } from '@/hooks/useToast';
 import { HelpIcon } from '@/components/ui/HelpIcon';
@@ -356,23 +356,23 @@ export default function DepartmentsPage() {
   const handleSuccess = () => { queryClient.invalidateQueries({ queryKey: ['departments'] }); handleClose(); };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto' }}>
+    <div className="calm-page">
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+      <header className="calm-head">
         <div>
-          <h1 style={{ fontSize: '1.375rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            Departments
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Departments</h1>
             <HelpIcon title="Departments" content={{
               what: 'The teams your company is organised into — like Design, Development, or Finance. Each department can have a head and any number of members.',
               why: 'Departments give your org chart structure and group people for team reports. They do not control access — that is what roles are for.',
               when: 'Set departments up once when you start, then update them when teams are added, renamed, or get a new head.',
             }} />
-          </h1>
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
             Organise your team into departments and assign heads.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+        <div className="calm-head-actions">
           <HowToUseGuide moduleKey="departments" title="How Departments Work" content={DEPARTMENTS_HOWTO} />
           {canCreate && (
             <button
@@ -380,29 +380,34 @@ export default function DepartmentsPage() {
               onClick={() => { setEditDept(null); setModalOpen(true); }}
               className="btn btn-primary"
             >
-              <Plus size={16} /> New Department
+              <Plus size={16} strokeWidth={2.5} /> New department
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* Stats bar */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        <div className="card" style={{ padding: '0.875rem 1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flex: '0 0 auto' }}>
-          <span style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)' }}>{depts.length}</span>
-          <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Departments</span>
+      {/* Summary Row */}
+      <div className="sumrow">
+        <div className="card sum-card">
+          <span className="home-ic tone-accent"><Building2 size={19} /></span>
+          <div>
+            <div className="sum-card-num">{depts.length}</div>
+            <div className="sum-card-lbl">Departments</div>
+          </div>
         </div>
-        <div className="card" style={{ padding: '0.875rem 1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flex: '0 0 auto' }}>
-          <span style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-            {depts.reduce((acc, d) => acc + (d.members_count || 0), 0)}
-          </span>
-          <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Total Members</span>
+        <div className="card sum-card">
+          <span className="home-ic tone-info"><Users size={19} /></span>
+          <div>
+            <div className="sum-card-num">{depts.reduce((acc, d) => acc + (d.members_count || 0), 0)}</div>
+            <div className="sum-card-lbl">Total members</div>
+          </div>
         </div>
-        <div className="card" style={{ padding: '0.875rem 1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flex: '0 0 auto' }}>
-          <span style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--success)' }}>
-            {depts.filter((d) => d.head).length}
-          </span>
-          <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>With Head</span>
+        <div className="card sum-card">
+          <span className="home-ic tone-success"><Check size={19} /></span>
+          <div>
+            <div className="sum-card-num">{depts.filter((d) => d.head).length}</div>
+            <div className="sum-card-lbl">With head assigned</div>
+          </div>
         </div>
       </div>
 

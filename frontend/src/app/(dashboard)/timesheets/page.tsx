@@ -763,99 +763,103 @@ export default function TimesheetsPage() {
   const isCurrentWeek = weekDays.some(d => formatLocalDateStr(d) === todayStr);
 
   return (
-    <div className="pb-10 max-w-[1600px] mx-auto">
+    <div className="calm-page" style={{ maxWidth: '100%', paddingBottom: '2rem' }}>
 
-      {/* ══════════════ Header Banner ══════════════ */}
-      <div className="relative overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#12121a] shadow-sm mb-5 flex items-center gap-4">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-violet-500/5 to-transparent pointer-events-none" />
-        <div className="p-6 flex-1 z-10 min-w-0">
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            Timesheets
+      {/* ══════════════ Header ══════════════ */}
+      <header className="calm-head">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Timesheets</h1>
             <HelpIcon title="Timesheets" content={{
               what: 'Your log of hours worked, by project and task, for each day.',
               why: 'Approved hours feed project profitability, task actuals, and payroll — accurate logging keeps all three correct.',
               when: 'Log time daily or weekly, then submit the week for your manager to approve.',
             }} />
-          </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            Log hours, review weekly schedule distribution, and submit billing logs for approval.
+          </div>
+          <p className="text-sm text-secondary" style={{ marginTop: '0.25rem' }}>
+            Log hours, review weekly distribution, and submit entries for approval.
           </p>
         </div>
 
-        <HeaderIllustration />
-
-        <div className="flex items-center gap-4 pr-6 z-10 shrink-0">
+        <div className="calm-head-actions">
           <HowToUseGuide moduleKey="timesheets" title="How Timesheets Work" content={TIMESHEETS_HOWTO} />
 
-          {/* View mode tabs */}
-          <div className="flex items-center">
+          <div className="seg" aria-label="View mode">
             <button
+              type="button"
               onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-1.5 px-3 py-2.5 text-[13px] font-semibold border-b-2 transition-colors ${
-                viewMode === 'grid'
-                  ? 'text-violet-600 dark:text-violet-400 border-violet-600 dark:border-violet-400'
-                  : 'text-zinc-500 dark:text-zinc-400 border-transparent hover:text-zinc-800 dark:hover:text-zinc-200'
-              }`}
+              className={`seg-item${viewMode === 'grid' ? ' active' : ''}`}
+              style={{ padding: '0.375rem 0.875rem' }}
             >
-              <LayoutGrid size={15} /> Weekly Grid
+              <LayoutGrid size={14} /> Weekly grid
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('list')}
-              className={`flex items-center gap-1.5 px-3 py-2.5 text-[13px] font-semibold border-b-2 transition-colors ${
-                viewMode === 'list'
-                  ? 'text-violet-600 dark:text-violet-400 border-violet-600 dark:border-violet-400'
-                  : 'text-zinc-500 dark:text-zinc-400 border-transparent hover:text-zinc-800 dark:hover:text-zinc-200'
-              }`}
+              className={`seg-item${viewMode === 'list' ? ' active' : ''}`}
+              style={{ padding: '0.375rem 0.875rem' }}
             >
-              <List size={15} /> List View
+              <List size={14} /> List
             </button>
           </div>
+
+          {viewMode === 'grid' && canLog && (
+            <button onClick={handleWeeklySubmit} className="btn btn-primary">
+              <Send size={15} /> Submit week
+            </button>
+          )}
         </div>
-      </div>
+      </header>
 
       {loadError && (
-        <div className="flex items-center gap-2 rounded-xl px-4 py-3 mb-4 text-[13px]"
-          style={{ background: 'var(--danger-subtle)', border: '1px solid var(--danger)', color: 'var(--danger)' }}>
-          <AlertCircle size={16} />
-          Couldn't load timesheet data. Check your connection and refresh the page.
+        <div className="home-error" role="alert">
+          <span><AlertCircle size={16} /> Couldn&apos;t load timesheet data. Check your connection and refresh the page.</span>
         </div>
       )}
 
       {/* ══════════════ Week Selector Bar ══════════════ */}
-      <div className="flex items-center justify-between flex-wrap gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#12121a] shadow-sm px-4 py-3 mb-5">
-        <div className="flex items-center gap-2">
+      <div className="calm-toolbar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
             onClick={handlePrevWeek}
             aria-label="Previous week"
-            className="w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-violet-600 hover:border-violet-300 transition-colors"
+            className="btn home-btn-ghost btn-icon"
+            style={{ width: 38, height: 38, padding: 0 }}
           >
             <ChevronLeft size={16} />
           </button>
 
-          <span className="flex items-center gap-2 px-4 h-9 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100">
-            <CalendarIcon size={15} className="text-violet-600 dark:text-violet-400" />
+          <span
+            className="card"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              padding: '0 1rem',
+              height: '38px',
+              borderRadius: '999px',
+              fontSize: '0.875rem',
+              fontWeight: 600,
+              color: 'var(--text-primary)',
+            }}
+          >
+            <CalendarIcon size={15} style={{ color: 'var(--accent)' }} />
             {weekStartStr} – {weekEndStr}
           </span>
 
           <button
             onClick={handleNextWeek}
             aria-label="Next week"
-            className="w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-violet-600 hover:border-violet-300 transition-colors"
+            className="btn home-btn-ghost btn-icon"
+            style={{ width: 38, height: 38, padding: 0 }}
           >
             <ChevronRight size={16} />
           </button>
 
-          <button onClick={handleTodayWeek} className="btn btn-secondary btn-sm ml-1 h-9">
+          <button onClick={handleTodayWeek} className="btn home-btn-ghost btn-sm" style={{ height: 38 }}>
             Today
           </button>
         </div>
-
-        {viewMode === 'grid' && canLog && (
-          <button onClick={handleWeeklySubmit} className="btn btn-primary h-10 px-5">
-            <Send size={15} />
-            Submit Week for Approval
-          </button>
-        )}
       </div>
 
       {viewMode === 'grid' ? (
@@ -867,64 +871,44 @@ export default function TimesheetsPage() {
             <div className="min-w-0 flex flex-col gap-5">
 
               {/* Stat cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4">
-                {/* Week Total Hours */}
-                <div className="rounded-2xl p-4 flex items-center gap-3.5 bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20">
-                  <div className="w-11 h-11 rounded-full bg-white dark:bg-white/10 shadow-sm flex items-center justify-center shrink-0">
-                    <Clock size={20} className="text-violet-600 dark:text-violet-400" />
-                  </div>
+              <div className="sumrow sumrow-4">
+                <div className="card sum-card">
+                  <span className="home-ic tone-accent"><Clock size={19} /></span>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Week Total Hours</p>
-                    <p className="text-xl font-bold text-zinc-900 dark:text-zinc-50 leading-tight">{fmtHrs(totals.total)} hrs</p>
-                    {weekDeltaPct === null ? (
-                      <p className="text-[11px] font-medium text-zinc-400">no data last week</p>
-                    ) : (
-                      <p className={`text-[11px] font-semibold ${weekDeltaPct >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`}>
-                        {weekDeltaPct >= 0 ? '+' : ''}{weekDeltaPct}% vs last week
-                      </p>
-                    )}
+                    <div className="sum-card-num">{fmtHrs(totals.total)} h</div>
+                    <div className="sum-card-lbl">
+                      {weekDeltaPct === null ? 'Week total' : `${weekDeltaPct >= 0 ? '+' : ''}${weekDeltaPct}% vs last week`}
+                    </div>
                   </div>
                 </div>
 
-                {/* Billable Hours */}
-                <div className="rounded-2xl p-4 flex items-center gap-3.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20">
-                  <div className="w-11 h-11 rounded-full bg-white dark:bg-white/10 shadow-sm flex items-center justify-center shrink-0">
-                    <FileCheck2 size={20} className="text-emerald-600 dark:text-emerald-400" />
-                  </div>
+                <div className="card sum-card">
+                  <span className="home-ic tone-success"><FileCheck2 size={19} /></span>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Billable Hours</p>
-                    <p className="text-xl font-bold text-zinc-900 dark:text-zinc-50 leading-tight">{fmtHrs(totals.billable)} hrs</p>
-                    <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">{billablePct}% of total</p>
+                    <div className="sum-card-num">{fmtHrs(totals.billable)} h</div>
+                    <div className="sum-card-lbl">Billable · {billablePct}%</div>
                   </div>
                 </div>
 
-                {/* Non-Billable Hours */}
-                <div className="rounded-2xl p-4 flex items-center gap-3.5 bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20">
-                  <div className="w-11 h-11 rounded-full bg-white dark:bg-white/10 shadow-sm flex items-center justify-center shrink-0">
-                    <Hourglass size={20} className="text-orange-500 dark:text-orange-400" />
-                  </div>
+                <div className="card sum-card">
+                  <span className="home-ic tone-warning"><Hourglass size={19} /></span>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Non-Billable Hours</p>
-                    <p className="text-xl font-bold text-zinc-900 dark:text-zinc-50 leading-tight">{fmtHrs(totals.nonBillable)} hrs</p>
-                    <p className="text-[11px] font-semibold text-orange-500 dark:text-orange-400">{nonBillablePct}% of total</p>
+                    <div className="sum-card-num">{fmtHrs(totals.nonBillable)} h</div>
+                    <div className="sum-card-lbl">Non-billable · {nonBillablePct}%</div>
                   </div>
                 </div>
 
-                {/* Pending Approval */}
-                <div className="rounded-2xl p-4 flex items-center gap-3.5 bg-sky-50 dark:bg-sky-500/10 border border-sky-100 dark:border-sky-500/20">
-                  <div className="w-11 h-11 rounded-full bg-white dark:bg-white/10 shadow-sm flex items-center justify-center shrink-0">
-                    <CheckCircle2 size={20} className="text-sky-500 dark:text-sky-400" />
-                  </div>
+                <div className="card sum-card">
+                  <span className="home-ic tone-info"><CheckCircle2 size={19} /></span>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Pending Approval</p>
-                    <p className="text-xl font-bold text-zinc-900 dark:text-zinc-50 leading-tight">{pendingCount > 0 ? pendingCount : 'No'}</p>
-                    <p className="text-[11px] font-semibold text-sky-500 dark:text-sky-400">{pendingCount > 0 ? 'entries awaiting review' : 'All clear'}</p>
+                    <div className="sum-card-num">{pendingCount}</div>
+                    <div className="sum-card-lbl">{pendingCount > 0 ? 'Pending review' : 'All clear'}</div>
                   </div>
                 </div>
               </div>
 
               {/* ── Weekly grid card ── */}
-              <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#12121a] shadow-sm overflow-hidden">
+              <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
 
                 {/* Toolbar */}
                 <div className="flex items-center flex-wrap gap-3 p-3.5 border-b border-zinc-100 dark:border-zinc-800">

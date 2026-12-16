@@ -93,17 +93,19 @@ export default function NumberSequencesPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Sliders size={18} style={{ color: 'var(--accent)' }} />
-          <h1 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Number Sequences</h1>
-          <HelpIcon
-            title="Number Sequences"
-            content={{
-              what: 'The prefix, padding, and format used to auto-generate reference codes (like LEAD-2026-0001) for leads, quotes, invoices, projects, tasks, expenses, payroll runs, and payments.',
-              why: 'Every one of these records gets its number from here automatically — nobody needs to type one in.',
-            }}
-          />
+      <div className="calm-head">
+        <div>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            Number Sequences
+            <HelpIcon
+              title="Number Sequences"
+              content={{
+                what: 'The prefix, padding, and format used to auto-generate reference codes (like LEAD-2026-0001) for leads, quotes, invoices, projects, tasks, expenses, payroll runs, and payments.',
+                why: 'Every one of these records gets its number from here automatically — nobody needs to type one in.',
+              }}
+            />
+          </h1>
+          <p className="calm-sub">Configure prefixes, padding, and auto-numbering rules</p>
         </div>
         <HowToUseGuide
           moduleKey="settings_sequences"

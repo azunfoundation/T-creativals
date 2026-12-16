@@ -328,7 +328,7 @@ export default function ExpenseDetailPage({ params }: { params: Promise<Params> 
   ];
 
   return (
-    <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div className="calm-page" style={{ gap: '20px' }}>
 
       {/* Print styles: show only the voucher paper */}
       <style jsx global>{`
@@ -359,21 +359,20 @@ export default function ExpenseDetailPage({ params }: { params: Promise<Params> 
       `}</style>
 
       {/* Header controls (Hidden on print) */}
-      <div className="print:hidden" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Link href="/expenses" className="btn btn-secondary btn-icon" style={{ padding: '0.5rem' }}>
-            <ArrowLeft size={16} />
-          </Link>
+      <div className="print:hidden" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <Link href="/expenses" className="calm-back">
+          <ArrowLeft size={15} /> Back to Expenses
+        </Link>
+        <div className="calm-head">
           <div>
-            <h1 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              Expense Details: <span style={{ fontFamily: 'monospace', color: 'var(--accent)' }}>{expense.expense_number}</span>
-              <span className={`badge ${getStatusBadge(expense.status)}`} style={{ textTransform: 'uppercase' }}>{expense.status}</span>
+            <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              Expense <span style={{ fontFamily: 'ui-monospace, monospace', color: 'var(--accent)' }}>{expense.expense_number}</span>
+              <span className={`badge ${getStatusBadge(expense.status)}`} style={{ textTransform: 'capitalize' }}>{expense.status}</span>
             </h1>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>{expense.title}</p>
+            <p className="calm-sub">{expense.title}</p>
           </div>
-        </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
           <HowToUseGuide moduleKey="expense_detail" title="How This Expense Page Works" content={EXPENSE_DETAIL_HOWTO} />
 
           {canEdit && (
@@ -458,6 +457,7 @@ export default function ExpenseDetailPage({ params }: { params: Promise<Params> 
               <Trash2 size={13} /> Delete
             </button>
           )}
+          </div>
         </div>
       </div>
 

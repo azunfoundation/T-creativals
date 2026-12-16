@@ -78,55 +78,47 @@ export default function AICommandCenter({
   return (
     <div className="dash-ai-strip">
       <div className="dash-ai-main">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div style={{
-            width: '28px', height: '28px', borderRadius: '50%',
-            background: 'rgba(124, 58, 237, 0.15)', border: '1px solid rgba(124, 58, 237, 0.3)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}>
-            {briefing?.source === 'ai' ? (
-              <Sparkles size={13} style={{ color: 'var(--accent)' }} />
-            ) : (
-              <Bot size={13} style={{ color: 'var(--accent)' }} />
-            )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div className="home-ic sm tone-accent" style={{ borderRadius: '10px' }}>
+            {briefing?.source === 'ai' ? <Sparkles size={16} /> : <Bot size={16} />}
           </div>
           <div>
-            <h3 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-              AI Command Center {isProjectScoped && <span style={{ fontSize: '0.6875rem', fontWeight: 500, color: 'var(--text-muted)' }}>(Project Workspace)</span>}
+            <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+              AI Command Center {isProjectScoped && <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--text-muted)' }}>· Project view</span>}
               <HelpIcon title="AI Command Center" content={{
                 what: 'An executive view summarizing business health, revenue trends, collections, operational risks, and approvals.',
                 why: 'Provides the agency director a quick health check of the business along with recommendations.',
                 when: 'Automatically generated on page load using connected AI or static calculations.'
               }} />
             </h3>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Your AI business assistant</p>
+            <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>Executive briefing &amp; recommendations</p>
           </div>
         </div>
 
         {/* Dynamic Metric Grid */}
         <div className="dash-ai-metric-grid" style={{ marginTop: '0.5rem' }}>
           <div className="dash-ai-metric-box">
-            <span className="dash-ai-metric-label">Business Health</span>
+            <span className="dash-ai-metric-label">Health</span>
             <span className="dash-ai-metric-value" style={{ color: healthColor }}>
               {healthScore}<span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--text-secondary)' }}>/100</span>
             </span>
-            <span style={{ fontSize: '0.625rem', fontWeight: 600, color: healthColor }}>{healthLabel}</span>
+            <span style={{ fontSize: '0.6875rem', fontWeight: 600, color: healthColor }}>{healthLabel}</span>
           </div>
 
           <div className="dash-ai-metric-box">
-            <span className="dash-ai-metric-label">Revenue Growth</span>
+            <span className="dash-ai-metric-label">Growth</span>
             <span className="dash-ai-metric-value" style={{ color: revDiff >= 0 ? 'var(--success)' : 'var(--danger)' }}>
               {growthText}
             </span>
-            <span style={{ fontSize: '0.625rem', color: 'var(--text-secondary)' }}>vs last month</span>
+            <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>vs last month</span>
           </div>
 
           <div className="dash-ai-metric-box">
             <span className="dash-ai-metric-label">Collections</span>
-            <span className="dash-ai-metric-value" style={{ fontSize: '0.875rem', padding: '0.125rem 0' }}>
+            <span className="dash-ai-metric-value" style={{ fontSize: '0.9375rem', padding: '0.125rem 0', fontVariantNumeric: 'tabular-nums' }}>
               {formatCurrency(collectionsVal)}
             </span>
-            <span style={{ fontSize: '0.625rem', color: 'var(--text-secondary)' }}>{isProjectScoped ? 'collections (Org-wide)' : 'vs last month'}</span>
+            <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>{isProjectScoped ? 'Org-wide' : 'this month'}</span>
           </div>
 
           <div className="dash-ai-metric-box">
@@ -134,7 +126,7 @@ export default function AICommandCenter({
             <span className="dash-ai-metric-value" style={{ color: criticalRisksCount > 0 ? 'var(--danger)' : 'var(--text-primary)' }}>
               {criticalRisksCount + mediumRisksCount}
             </span>
-            <span style={{ fontSize: '0.625rem', color: 'var(--text-secondary)' }}>{criticalRisksCount} critical</span>
+            <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>{criticalRisksCount} critical</span>
           </div>
 
           <div className="dash-ai-metric-box">
@@ -142,23 +134,23 @@ export default function AICommandCenter({
             <span className="dash-ai-metric-value" style={{ color: approvalsCount > 0 ? 'var(--warning)' : 'var(--text-primary)' }}>
               {approvalsCount}
             </span>
-            <span style={{ fontSize: '0.625rem', color: 'var(--text-secondary)' }}>{isProjectScoped ? 'pending (Org-wide)' : 'pending action'}</span>
+            <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>{isProjectScoped ? 'Org-wide' : 'pending'}</span>
           </div>
         </div>
       </div>
 
-      <div className="dash-ai-suggestions">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
-          <span style={{ fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Smart Suggestions</span>
+      <div className="dash-ai-suggestions" style={{ borderLeftColor: 'var(--border-subtle)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', flex: 1 }}>
+          <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-primary)' }}>Suggestions</span>
           
           {isLoading ? (
             <div className="animate-pulse" style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-              <div style={{ height: '12px', background: 'var(--surface-elevated)', borderRadius: '3px', width: '90%' }} />
-              <div style={{ height: '12px', background: 'var(--surface-elevated)', borderRadius: '3px', width: '80%' }} />
+              <div style={{ height: '12px', background: 'var(--surface-elevated)', borderRadius: '999px', width: '90%' }} />
+              <div style={{ height: '12px', background: 'var(--surface-elevated)', borderRadius: '999px', width: '80%' }} />
             </div>
           ) : isError ? (
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <AlertCircle size={12} />
+            <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <AlertCircle size={13} />
               Failed to load suggestions.
               <button onClick={onRetry} style={{ color: 'var(--accent)', fontWeight: 600 }}>Retry</button>
             </div>
@@ -169,7 +161,7 @@ export default function AICommandCenter({
                   <div
                     key={i}
                     className="dash-ai-suggestion-item"
-                    style={{ cursor: 'pointer' }}
+                    style={{ cursor: 'pointer', fontSize: '0.8125rem', lineHeight: 1.4 }}
                     onClick={() => {
                       if (rec.toLowerCase().includes('invoice')) router.push('/invoices');
                       else if (rec.toLowerCase().includes('project')) router.push('/projects');
@@ -179,27 +171,29 @@ export default function AICommandCenter({
                     }}
                   >
                     <span style={{
-                      width: 5, height: 5, borderRadius: '50%',
+                      width: 6, height: 6, borderRadius: '50%',
                       background: i === 0 ? 'var(--danger)' : 'var(--warning)',
-                      flexShrink: 0, marginTop: 5
+                      flexShrink: 0, marginTop: 6
                     }} />
-                    <span>{truncate(rec, 65)}</span>
+                    <span>{truncate(rec, 68)}</span>
                   </div>
                 ))
               ) : (
-                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>No recommendations today</p>
+                <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', margin: 0 }}>No recommendations today</p>
               )}
             </div>
           )}
         </div>
 
-        <button
-          onClick={() => router.push('/ai')}
-          className="btn btn-primary"
-          style={{ width: '100%', fontSize: '0.75rem', padding: '0.375rem 0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem', marginTop: '0.5rem' }}
-        >
-          Open AI Assistant <ArrowUpRight size={12} />
-        </button>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.25rem' }}>
+          <button
+            onClick={() => router.push('/ai')}
+            className="btn btn-sm"
+            style={{ background: 'var(--accent-subtle)', color: 'var(--accent-tx)', fontWeight: 600, padding: '0.5rem 1rem' }}
+          >
+            Open AI Assistant <ArrowUpRight size={14} />
+          </button>
+        </div>
       </div>
     </div>
   );

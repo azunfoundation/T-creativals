@@ -334,7 +334,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<Params> 
   };
 
   return (
-    <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div className="calm-page" style={{ gap: '20px' }}>
       
       {/* Dynamic styles injected specifically for printable PDF dialog wrapper */}
       <style jsx global>{`
@@ -395,34 +395,34 @@ export default function InvoiceDetailPage({ params }: { params: Promise<Params> 
       `}</style>
 
       {/* Header controls (Hidden on print) */}
-      <div className="print:hidden" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Link href="/invoices" className="btn btn-secondary btn-icon" style={{ padding: '0.5rem' }}>
-            <ArrowLeft size={16} />
-          </Link>
+      <div className="print:hidden" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <Link href="/invoices" className="calm-back">
+          <ArrowLeft size={15} />
+          Back to Invoices
+        </Link>
+        <div className="calm-head">
           <div>
-            <h1 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              Invoice Details: <span style={{ fontFamily: 'monospace', color: 'var(--accent)' }}>{invoice.invoice_number}</span>
+            <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              Invoice <span style={{ fontFamily: 'ui-monospace, monospace', color: 'var(--accent)' }}>{invoice.invoice_number}</span>
               <HelpIcon title="Invoice Detail" content={{
                 what: 'Everything about this one invoice: a printable preview, its approval status, payments received, and the balance still due.',
                 why: 'This is where an invoice is approved, sent to the client, and settled — the list page only summarises it.',
                 when: 'Come here to move an invoice through approval, email it, record a payment, or issue a credit note.',
               }} />
             </h1>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>{invoice.title}</p>
+            <p className="calm-sub">{invoice.title}</p>
           </div>
-        </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-          <HowToUseGuide moduleKey="invoice-detail" title="How the Invoice Page Works" content={INVOICE_DETAIL_HOWTO} />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+            <HowToUseGuide moduleKey="invoice-detail" title="How the Invoice Page Works" content={INVOICE_DETAIL_HOWTO} />
 
-          <button
-            onClick={handleEmailClient}
-            disabled={sendingEmail}
-            className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}
-          >
-            {sendingEmail ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
+            <button
+              onClick={handleEmailClient}
+              disabled={sendingEmail}
+              className="btn btn-primary"
+              style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}
+            >
+              {sendingEmail ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
             <span>Email to Client</span>
           </button>
 
@@ -478,6 +478,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<Params> 
           >
             <Trash2 size={13} /> Delete Invoice
           </button>
+          </div>
         </div>
       </div>
 

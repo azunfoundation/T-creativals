@@ -59,29 +59,29 @@ export default function PayrollRunDetailsPage() {
   if (!run) return <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>Payroll run not found.</div>;
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+    <div className="calm-page" style={{ gap: '20px' }}>
+      <div className="calm-head">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <h1 style={{ fontSize: '1.5rem', fontWeight: 700 }}>Payroll Run #{run.id}</h1>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            Payroll Run #{run.id}
             <HelpIcon text="TDS/PF/ESI and bonus lines expand automatically wherever they apply to a row." />
-          </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-            Period: {run.month}/{run.year} | Status: <span style={{ textTransform: 'capitalize' }}>{run.status}</span>
+          </h1>
+          <p className="calm-sub">
+            Period: {run.month}/{run.year} • Status: <span style={{ textTransform: 'capitalize' }}>{run.status}</span>
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <HowToUseGuide moduleKey="payroll_run_detail" title="How This Page Works" content={RUN_DETAIL_HOWTO} />
           <button className="btn btn-secondary" onClick={() => handleExport('csv')}>
-            <Download size={16} style={{ marginRight: '0.25rem' }} /> Export (CSV)
+            <Download size={15} /> Export CSV
           </button>
           <button className="btn btn-secondary" onClick={() => handleExport('pdf')}>
-            <FileText size={16} style={{ marginRight: '0.25rem' }} /> Export (PDF)
+            <FileText size={15} /> Export PDF
           </button>
         </div>
       </div>
 
-      <div className="data-table-wrap">
+      <div className="calm-table-card">
         <table className="data-table">
           <thead>
             <tr>

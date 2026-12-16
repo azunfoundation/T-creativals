@@ -484,120 +484,75 @@ export default function ProjectDetailPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       
-      {/* ── Redesigned Premium Header ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', flexShrink: 0, justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <button
-            onClick={() => router.push('/projects')}
-            style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--surface-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-secondary)', cursor: 'pointer' }}
-            className="hover:text-primary"
-          >
-            <ArrowLeft size={16} />
-          </button>
+      {/* ── Redesigned Calm Header ── */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '1rem', flexShrink: 0 }}>
+        <button
+          onClick={() => router.push('/projects')}
+          className="calm-back"
+        >
+          <ArrowLeft size={15} /> Back to Projects
+        </button>
+        <div className="calm-head" style={{ alignItems: 'center' }}>
           <div>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              Projects <ChevronRight size={10} /> {project?.name}
-            </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '2px' }}>
-              <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <h1 className="calm-title">
                 {project?.name}
-              </h2>
-              <Star size={18} style={{ color: '#7C3AED', fill: '#7C3AED', cursor: 'pointer' }} />
+              </h1>
+              <Star size={17} style={{ color: 'var(--accent)', fill: 'var(--accent)', cursor: 'pointer' }} />
               <span className={`badge ${
                 project?.status === 'completed' ? 'badge-success' :
                 (project?.status === 'active' || project?.status === 'in_progress') ? 'badge-accent' :
                 project?.status === 'planning' ? 'badge-info' :
                 project?.status === 'on_hold' ? 'badge-warning' :
                 'badge-danger'
-              }`} style={{ fontSize: '0.7rem', textTransform: 'capitalize', padding: '2px 8px', background: project?.status === 'planning' ? '#E6F4EA' : undefined, color: project?.status === 'planning' ? '#137333' : undefined }}>
+              }`} style={{ textTransform: 'capitalize' }}>
                 {project?.status === 'in_progress' ? 'In Progress' : (project?.status || 'Planning')}
               </span>
             </div>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+            <p className="calm-sub">
               Client: <span style={{ fontWeight: 600, color: 'var(--accent)' }}>{project?.client?.name || 'Walk-in Client'}</span>
               {' '}•{' '}
-              Created on {project?.created_at ? formatDate(project.created_at) : '14 Jul, 2026'}
+              Created on {project?.created_at ? formatDate(project.created_at) : '—'}
               {' '}•{' '}
-              Project ID: <span style={{ fontWeight: 600 }}>{project?.project_number}</span>
+              ID: <span style={{ fontWeight: 600 }}>{project?.project_number}</span>
             </p>
           </div>
-        </div>
-        
-        {/* Header Actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          {user?.permissions?.includes('projects.edit') && (
+
+          {/* Header Actions */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            {user?.permissions?.includes('projects.edit') && (
+              <button
+                onClick={openEditDrawer}
+                className="btn btn-secondary btn-sm"
+              >
+                <Pencil size={14} />
+                Edit Project
+              </button>
+            )}
+
             <button
-              onClick={openEditDrawer}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.375rem',
-                padding: '0.5rem 1rem',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: 'var(--text-secondary)',
-                background: 'var(--surface-elevated)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-md)',
-                cursor: 'pointer',
-              }}
-              className="hover:text-primary hover:bg-surface"
+              className="btn btn-secondary btn-sm"
             >
-              <Pencil size={14} />
-              Edit Project
+              <Share2 size={14} />
+              Share
             </button>
-          )}
-          
-          <button
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.375rem',
-              padding: '0.5rem 1rem',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: 'var(--text-secondary)',
-              background: 'var(--surface-elevated)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              cursor: 'pointer',
-            }}
-            className="hover:text-primary hover:bg-surface"
-          >
-            <Share2 size={14} />
-            Share
-          </button>
 
-          <button
-            style={{
-              width: 38,
-              height: 38,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: '#7C3AED',
-              color: '#FFF',
-              border: 'none',
-              borderRadius: 'var(--radius-md)',
-              cursor: 'pointer',
-            }}
-            className="hover:opacity-90"
-          >
-            <MoreHorizontal size={16} />
-          </button>
+            <button
+              className="btn btn-primary btn-sm btn-icon"
+              aria-label="More actions"
+            >
+              <MoreHorizontal size={15} />
+            </button>
 
-          <div style={{ marginLeft: '0.5rem' }}>
             <HowToUseGuide moduleKey="project_detail" title="How This Project Page Works" content={PROJECT_DETAIL_HOWTO} />
           </div>
         </div>
       </div>
 
       {/* ── Main Panel Card ── */}
-      <div style={{
+      <div className="card" style={{
         flex: 1,
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius-lg)',
+        padding: 0,
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -606,36 +561,24 @@ export default function ProjectDetailPage() {
         {/* Tabs Bar */}
         <div style={{
           display: 'flex',
-          borderBottom: '1px solid var(--border)',
-          padding: '0 1.5rem',
-          background: 'var(--surface-elevated)',
+          borderBottom: '1px solid var(--border-subtle)',
+          padding: '8px 18px',
+          background: 'var(--surface)',
           flexShrink: 0,
           justifyContent: 'space-between',
           alignItems: 'center',
-          height: '48px'
+          flexWrap: 'wrap',
+          gap: '8px',
         }}>
-          <div style={{ display: 'flex', gap: '1.5rem', height: '100%' }}>
+          <div className="seg" style={{ overflowX: 'auto', maxWidth: '100%' }}>
             {(['overview', 'tasks', 'timesheets', 'profitability', 'documents', 'team_activity'] as const)
               .filter((tab) => tab !== 'profitability' || canViewFinancials)
               .map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                style={{
-                  height: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  color: activeTab === tab ? 'var(--accent)' : 'var(--text-secondary)',
-                  borderBottom: activeTab === tab ? '2px solid var(--accent)' : '2px solid transparent',
-                  fontWeight: 600,
-                  fontSize: '0.875rem',
-                  textTransform: 'capitalize',
-                  background: 'none',
-                  borderTop: 'none',
-                  borderLeft: 'none',
-                  borderRight: 'none',
-                  cursor: 'pointer'
-                }}
+                className={`seg-btn ${activeTab === tab ? 'active' : ''}`}
+                style={{ textTransform: 'capitalize' }}
               >
                 {tab === 'team_activity' ? 'Team Activity' : tab}
               </button>

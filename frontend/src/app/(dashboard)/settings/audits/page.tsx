@@ -145,18 +145,20 @@ export default function AuditLogsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <FileSpreadsheet size={18} style={{ color: 'var(--accent)' }} />
-          <h1 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Audit Logs</h1>
-          <HelpIcon
-            title="Audit Logs"
-            content={{
-              what: 'A permanent, unfiltered record of who created, updated, deleted, or restored a record across the platform, plus when and from what IP address.',
-              why: 'Lets founders and directors trace exactly what changed on any record and who did it — useful for investigating a mistake or a disputed change.',
-              when: 'Use the filters to narrow down to a specific person, module, action type, or date range before exporting.',
-            }}
-          />
+      <div className="calm-head">
+        <div>
+          <h1 className="calm-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            Audit Logs
+            <HelpIcon
+              title="Audit Logs"
+              content={{
+                what: 'A permanent, unfiltered record of who created, updated, deleted, or restored a record across the platform, plus when and from what IP address.',
+                why: 'Lets founders and directors trace exactly what changed on any record and who did it — useful for investigating a mistake or a disputed change.',
+                when: 'Use the filters to narrow down to a specific person, module, action type, or date range before exporting.',
+              }}
+            />
+          </h1>
+          <p className="calm-sub">Traceable history of creates, updates, deletes, and restores</p>
         </div>
         <HowToUseGuide
           moduleKey="settings_audit_logs"

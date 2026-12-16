@@ -64,8 +64,17 @@ export default function FinancialOverview({ trends, canViewFinancial }: Financia
       ...trends.flatMap((t: any) => 
         activeKeys.map(k => Math.abs(t[k] || 0))
       ),
-      1
+      0
     );
+
+    if (maxVal === 0) {
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '220px', gap: '0.625rem' }}>
+          <div className="home-ic sm tone-muted"><BarChart2 size={18} /></div>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.84375rem', fontWeight: 500 }}>No cash flow recorded for this period yet</p>
+        </div>
+      );
+    }
 
     const xOf = (i: number) => PX + (i / (trends.length - 1)) * cW;
     const yOf = (v: number) => PY + cH - (v / maxVal) * cH;
@@ -339,16 +348,20 @@ export default function FinancialOverview({ trends, canViewFinancial }: Financia
           <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>6-Month cash flow history & margins breakdown</p>
         </div>
 
-        <div className="dash-chart-tabs">
+        <div className="seg">
           <button
+            type="button"
             onClick={() => setActiveTab('cashflow')}
-            className={`dash-chart-tab ${activeTab === 'cashflow' ? 'active' : ''}`}
+            className={`seg-item${activeTab === 'cashflow' ? ' active' : ''}`}
+            style={{ padding: '0.3125rem 0.875rem', fontSize: '0.8125rem' }}
           >
             Cash Flow
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('margins')}
-            className={`dash-chart-tab ${activeTab === 'margins' ? 'active' : ''}`}
+            className={`seg-item${activeTab === 'margins' ? ' active' : ''}`}
+            style={{ padding: '0.3125rem 0.875rem', fontSize: '0.8125rem' }}
           >
             Margins
           </button>

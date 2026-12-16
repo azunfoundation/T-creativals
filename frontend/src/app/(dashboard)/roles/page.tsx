@@ -247,11 +247,11 @@ export default function RolesPage() {
   const isError = rolesError || permissionsErrorFlag;
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-      <div style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem' }}>
+    <div className="calm-page">
+      <header className="calm-head">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-            <h1 style={{ fontSize: '1.375rem', fontWeight: 700, color: 'var(--text-primary)' }}>Roles &amp; Permissions</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <h1 className="calm-title">Roles &amp; permissions</h1>
             <HelpIcon content={{
               what: 'Each role bundles a set of permissions. Assigning a role to a user grants them every permission that role currently has.',
               why: 'Centralizing access control in named roles (instead of per-user checkboxes) keeps a growing team’s access consistent and auditable.',
@@ -259,7 +259,7 @@ export default function RolesPage() {
             }} />
           </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
-            Configure what each role can access across Creativals OS.
+            Configure what each role can access across Creativals.
           </p>
         </div>
         <HowToUseGuide
@@ -293,7 +293,7 @@ export default function RolesPage() {
             ],
           }}
         />
-      </div>
+      </header>
 
       {isError && (
         <div style={{

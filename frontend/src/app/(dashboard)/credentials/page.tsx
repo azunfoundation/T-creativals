@@ -436,7 +436,7 @@ export default function CredentialsVaultPage() {
   }, [columnWidths, visibleColumns]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', padding: '1.25rem', height: 'calc(100vh - var(--topbar-height))', overflowY: 'auto' }}>
+    <div className="calm-page" style={{ height: 'calc(100vh - var(--topbar-height) - var(--subnav-height))', overflowY: 'auto' }}>
       <style>{`
         .table-row {
           transition: background-color 150ms ease;
@@ -475,113 +475,82 @@ export default function CredentialsVaultPage() {
       `}</style>
       
       {/* Top Banner Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '3rem', height: '3rem', borderRadius: 'var(--radius-md)', background: 'var(--accent-subtle)', color: 'var(--accent)' }}>
-            <KeyRound size={28} />
-          </div>
-          <div>
-            <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              Credentials Vault
-            </h1>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              Store and manage all client logins, API keys and access details securely.
-            </p>
-          </div>
+      <header className="calm-head">
+        <div>
+          <h1 className="calm-title">Vault</h1>
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+            Store and manage client logins, API keys, and access details securely.
+          </p>
         </div>
 
         {/* Global Toolbar buttons */}
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button onClick={() => setShowImportModal(true)} className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.8125rem' }}>
-            <Upload size={14} /> Import
+        <div className="calm-head-actions">
+          <button onClick={() => setShowImportModal(true)} className="btn home-btn-ghost">
+            <Upload size={15} /> Import
           </button>
-          <button onClick={handleExport} className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.8125rem' }}>
-            <Download size={14} /> Export
+          <button onClick={handleExport} className="btn home-btn-ghost">
+            <Download size={15} /> Export
           </button>
-          <button onClick={() => setShowAddModal(true)} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.8125rem' }}>
-            <Plus size={16} /> Add Credential
+          <button onClick={() => setShowAddModal(true)} className="btn btn-primary">
+            <Plus size={16} strokeWidth={2.5} /> Add credential
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Quick Navigation Tabs (Airtable / Linear look) */}
-      <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', paddingBottom: '0.25rem', gap: '0.375rem', overflow: 'visible' }}>
-        {[
-          { id: 'all', label: 'All', count: stats.total_credentials },
-          { id: 'favorites', label: '★ Favorites', count: stats.favorite_credentials },
-          { id: 'recently_used', label: 'Recently Used', count: stats.recently_used },
-          { id: 'wordpress', label: 'WordPress' },
-          { id: 'hosting', label: 'Hosting' },
-          { id: 'domains', label: 'Domains' },
-          { id: 'meta', label: 'Meta / Facebook' },
-          { id: 'google', label: 'Google' },
-          { id: 'stripe', label: 'Stripe' },
-          { id: 'shopify', label: 'Shopify' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            onClick={() => { setTab(t.id); setPage(1); }}
-            style={{
-              padding: '0.5rem 0.875rem',
-              fontSize: '0.8125rem',
-              fontWeight: tab === t.id ? 600 : 500,
-              borderRadius: 'var(--radius-sm)',
-              background: tab === t.id ? 'var(--accent-subtle)' : 'transparent',
-              color: tab === t.id ? 'var(--accent)' : 'var(--text-secondary)',
-              border: 'none',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.375rem',
-              transition: 'var(--transition-fast)'
-            }}
-          >
-            {t.label}
-            {t.count !== undefined && (
-              <span style={{ fontSize: '0.75rem', opacity: 0.6, background: tab === t.id ? 'var(--accent)' : 'var(--border)', color: tab === t.id ? '#fff' : 'var(--text-muted)', padding: '0.125rem 0.375rem', borderRadius: '10px' }}>
-                {t.count}
-              </span>
-            )}
-          </button>
-        ))}
+      {/* Quick Navigation Tabs */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div className="seg" style={{ overflowX: 'auto' }}>
+          {[
+            { id: 'all', label: 'All', count: stats.total_credentials },
+            { id: 'favorites', label: '★ Favorites', count: stats.favorite_credentials },
+            { id: 'recently_used', label: 'Recently used', count: stats.recently_used },
+            { id: 'wordpress', label: 'WordPress' },
+            { id: 'hosting', label: 'Hosting' },
+            { id: 'domains', label: 'Domains' },
+            { id: 'meta', label: 'Meta' },
+            { id: 'google', label: 'Google' },
+            { id: 'stripe', label: 'Stripe' },
+            { id: 'shopify', label: 'Shopify' },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => { setTab(t.id); setPage(1); }}
+              className={`seg-item${tab === t.id ? ' active' : ''}`}
+            >
+              {t.label}
+              {t.count !== undefined && <span className="seg-count">{t.count}</span>}
+            </button>
+          ))}
+        </div>
 
         {/* 'More' dropdown tab for extra platforms */}
         <div style={{ position: 'relative' }}>
           <button
+            type="button"
             onClick={() => setShowMoreTabs(!showMoreTabs)}
+            className="btn home-btn-ghost btn-sm"
             style={{
-              padding: '0.5rem 0.875rem',
-              fontSize: '0.8125rem',
-              fontWeight: morePlatforms.includes(tab) ? 600 : 500,
-              borderRadius: 'var(--radius-sm)',
-              background: morePlatforms.includes(tab) ? 'var(--accent-subtle)' : 'transparent',
+              height: 38,
               color: morePlatforms.includes(tab) ? 'var(--accent)' : 'var(--text-secondary)',
-              border: 'none',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.375rem'
             }}
           >
             More <ChevronDownIcon />
           </button>
           {showMoreTabs && (
-            <div style={{
-              position: 'absolute', top: '100%', right: 0, background: 'var(--surface)',
-              border: '1px solid var(--border)', borderRadius: 'var(--radius-md)',
-              boxShadow: 'var(--shadow-md)', zIndex: 10, minWidth: '150px', padding: '0.25rem'
+            <div className="topbar-user-menu" style={{
+              position: 'absolute', top: '100%', right: 0, marginTop: 6,
+              zIndex: 10, minWidth: '150px', padding: '0.375rem'
             }}>
               {['cloudflare', 'email', 'apis', 'other'].map((opt) => (
                 <button
                   key={opt}
+                  type="button"
                   onClick={() => { setTab(opt); setPage(1); setShowMoreTabs(false); }}
+                  className="topbar-menu-item"
                   style={{
-                    display: 'block', width: '100%', padding: '0.5rem 0.75rem',
-                    textAlign: 'left', fontSize: '0.8125rem', color: tab === opt ? 'var(--accent)' : 'var(--text-secondary)',
+                    color: tab === opt ? 'var(--accent)' : 'var(--text-secondary)',
                     background: tab === opt ? 'var(--accent-subtle)' : 'transparent',
-                    border: 'none', borderRadius: 'var(--radius-sm)', cursor: 'pointer'
                   }}
                 >
                   {opt.toUpperCase()}
@@ -593,10 +562,9 @@ export default function CredentialsVaultPage() {
       </div>
 
       {/* Spreadsheet filters toolbar */}
-      <div style={{
-        display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap',
-        background: 'var(--surface)', padding: '0.5rem', borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--border)'
+      <div className="card" style={{
+        display: 'flex', gap: '0.625rem', alignItems: 'center', flexWrap: 'wrap',
+        padding: '0.75rem 1rem',
       }}>
         {/* Search */}
         <div style={{ position: 'relative', flex: 1, minWidth: '200px' }}>

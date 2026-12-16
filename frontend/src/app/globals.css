@@ -3232,6 +3232,7 @@ body:has([role='alertdialog']) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 190px;
 }
 
 .tnav-pills {
@@ -3383,9 +3384,20 @@ body:has([role='alertdialog']) {
 .tnav .topbar-workspace-switcher-btn {
   height: 38px !important;
   border-radius: 999px !important;
-  background: transparent !important;
-  border: 1px solid var(--border) !important;
+  background: var(--pill-track) !important;
+  border: 1px solid transparent !important;
   padding: 0 0.75rem !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+.tnav .topbar-workspace-switcher-btn:hover {
+  background: var(--surface-hover) !important;
+}
+.tnav .topbar-workspace-switcher-btn > div > span:last-child {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tnav .topbar-workspace-label { display: none; }
@@ -4043,6 +4055,44 @@ select.form-input { cursor: pointer; }
 }
 .shell .page-enter .border-b { border-bottom-color: var(--border-subtle); }
 
+/* Harmonize pages that still use Tailwind surface/border utility classes */
+.shell .page-enter .bg-white,
+.shell .page-enter [class*="dark:bg-[#12121a]"],
+.shell .page-enter [class*="dark:bg-[#1a1a24]"] {
+  background-color: var(--surface) !important;
+}
+.shell .page-enter .rounded-2xl.border,
+.shell .page-enter .rounded-xl.border {
+  border-color: transparent !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.shell .page-enter [class*="border-zinc-200"],
+.shell .page-enter [class*="border-zinc-800"],
+.shell .page-enter [class*="border-zinc-100"] {
+  border-color: var(--border-subtle) !important;
+}
+.shell .page-enter [class*="text-zinc-900"],
+.shell .page-enter [class*="text-zinc-800"] {
+  color: var(--text-primary) !important;
+}
+.shell .page-enter [class*="text-zinc-500"],
+.shell .page-enter [class*="text-zinc-400"] {
+  color: var(--text-secondary) !important;
+}
+
+.calm-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.84375rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+  transition: color 0.15s ease;
+}
+.calm-back:hover { color: var(--text-primary); }
+
 .shell select.form-input,
 .shell input.form-input,
 .shell textarea.form-input { transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease; }
@@ -4072,3 +4122,49 @@ select.form-input { cursor: pointer; }
   .shell .page-enter [style*="justify-content: space-between"] { flex-wrap: wrap; row-gap: 0.75rem; }
   .shell .page-enter h1 { font-size: 1.5rem !important; }
 }
+
+/* Segmented tab & summary tile aliases for inner detail and portal views */
+.seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.4375rem 0.875rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.seg-btn:hover { color: var(--text-primary); }
+.seg-btn.active {
+  background: var(--pill-on);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.seg-c { color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 0.75rem; }
+
+.sum-ic {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sum-body { min-width: 0; flex: 1; }
+.sum-v {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.sum-l { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 2px; }
+
+button.card:hover { transform: translateY(-1px); }
