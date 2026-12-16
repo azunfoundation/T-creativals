@@ -821,21 +821,22 @@ export default function ProjectsPage() {
                   width: '280px',
                   minWidth: '280px',
                   background: isOver ? 'var(--surface-hover)' : 'var(--surface)',
-                  border: isOver ? '2px dashed var(--accent)' : '1px solid var(--border)',
-                  borderRadius: 'var(--radius-lg)',
+                  border: isOver ? '2px dashed var(--accent)' : 'none',
+                  boxShadow: 'var(--shadow-card)',
+                  borderRadius: '22px',
                   display: 'flex',
                   flexDirection: 'column',
                   maxHeight: 'calc(100vh - 320px)',
-                  transition: 'background var(--transition-fast), border var(--transition-fast)'
+                  transition: 'background var(--transition-fast)'
                 }}
               >
                 {/* Header */}
-                <div style={{ padding: '0.875rem 1rem', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+                <div style={{ padding: '0.875rem 1rem', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ width: 10, height: 10, borderRadius: '50%', background: statusCol.color }} />
+                    <span style={{ width: 9, height: 9, borderRadius: '50%', background: statusCol.color }} />
                     <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>{statusCol.label}</span>
                   </div>
-                  <span style={{ fontSize: '0.75rem', background: 'var(--surface-elevated)', border: '1px solid var(--border)', borderRadius: '9999px', padding: '1px 6px', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                  <span style={{ fontSize: '0.75rem', background: 'var(--pill-track)', borderRadius: '9999px', padding: '2px 8px', color: 'var(--text-secondary)', fontWeight: 600 }}>
                     {colProjects.length}
                   </span>
                 </div>
@@ -854,9 +855,8 @@ export default function ProjectsPage() {
                         onDragStart={() => handleDragStart(project.id)}
                         style={{
                           background: 'var(--surface-elevated)',
-                          border: '1px solid var(--border)',
-                          borderLeft: `4px solid ${statusCol.color}`,
-                          borderRadius: 'var(--radius-md)',
+                          border: 'none',
+                          borderRadius: '16px',
                           padding: '0.875rem',
                           cursor: 'grab',
                           transition: 'transform 0.15s ease, box-shadow 0.15s ease'

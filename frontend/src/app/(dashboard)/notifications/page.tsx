@@ -479,26 +479,16 @@ export default function NotificationsPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           
           {/* Search and Bulk Actions Card */}
-          <div className="card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', gap: '0.75rem', width: '100%', position: 'relative' }}>
-              <div style={{ position: 'relative', flex: 1 }}>
-                <Search size={16} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-muted)' }} />
-                <input
-                  type="text"
-                  placeholder="Search notifications..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '0.5rem 0.5rem 0.5rem 2.25rem',
-                    background: 'var(--surface-elevated)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '8px',
-                    fontSize: '0.875rem',
-                    color: 'var(--text-primary)',
-                  }}
-                />
-              </div>
+          <div className="card" style={{ padding: '1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
+            <div className="calm-search" style={{ width: '100%' }}>
+              <Search size={15} className="calm-search-icon" />
+              <input
+                type="text"
+                placeholder="Search notifications..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="calm-search-input"
+              />
             </div>
 
             {/* Bulk Toolbar */}
@@ -507,7 +497,7 @@ export default function NotificationsPage() {
               alignItems: 'center',
               justifyContent: 'space-between',
               paddingTop: '0.5rem',
-              borderTop: '1px solid var(--border)',
+              borderTop: '1px solid var(--border-subtle)',
               flexWrap: 'wrap',
               gap: '0.75rem',
             }}>

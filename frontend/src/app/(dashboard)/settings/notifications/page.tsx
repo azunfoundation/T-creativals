@@ -208,17 +208,19 @@ export default function NotificationSettingsPage() {
       )}
 
       <div className="card">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Bell size={18} style={{ color: 'var(--accent)' }} />
-            <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>Personal Notification Settings</h2>
-            <HelpIcon
-              title="Notifications"
-              content={{
-                what: 'Per-event control over how you\'re notified: Email (off unless enabled) and In-App alerts (on unless disabled).',
-                why: 'Every toggle here is honored by the code that sends the notification — a dash means that event never produces that kind of notification.',
-              }}
-            />
+        <div className="calm-head" style={{ marginBottom: '1.25rem' }}>
+          <div>
+            <h1 className="calm-title" style={{ fontSize: '1.375rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              Notifications
+              <HelpIcon
+                title="Notifications"
+                content={{
+                  what: 'Per-event control over how you\'re notified: Email (off unless enabled) and In-App alerts (on unless disabled).',
+                  why: 'Every toggle here is honored by the code that sends the notification — a dash means that event never produces that kind of notification.',
+                }}
+              />
+            </h1>
+            <p className="calm-sub">Per-event email and in-app delivery preferences</p>
           </div>
           <HowToUseGuide moduleKey="settings_notifications" title="How Notification Settings Work" content={guideContent} />
         </div>
@@ -232,7 +234,7 @@ export default function NotificationSettingsPage() {
             <div style={{
               display: 'grid',
               gridTemplateColumns: '3fr 1fr 1fr',
-              borderBottom: '1px solid var(--border)',
+              borderBottom: '1px solid var(--border-subtle)',
               paddingBottom: '0.5rem',
               fontWeight: 600,
               fontSize: '0.8125rem',

@@ -1110,7 +1110,7 @@ export default function TimesheetsPage() {
             </div>
 
             {/* ── Right column: Week Overview ── */}
-            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#12121a] shadow-sm p-5">
+            <div className="card" style={{ padding: '22px' }}>
               <div className="flex items-start gap-3 mb-4">
                 <div className="w-9 h-9 rounded-lg bg-violet-600 flex items-center justify-center shrink-0">
                   <CalendarIcon size={17} className="text-white" />

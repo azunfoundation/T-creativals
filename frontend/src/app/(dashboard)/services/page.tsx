@@ -472,12 +472,12 @@ export default function ServicesPage() {
           {activeTab === 'services' && (
             <div className="space-y-8">
               {servicesByCategory.length === 0 ? (
-                <div className="p-12 rounded-xl text-center border border-dashed border-zinc-300 dark:border-zinc-700 bg-white/50 dark:bg-zinc-900/50">
-                  <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mx-auto mb-3">
-                    <Search className="w-5 h-5 text-zinc-400" />
+                <div className="card" style={{ padding: '3rem', textAlign: 'center' }}>
+                  <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--surface-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.75rem' }}>
+                    <Search className="w-5 h-5" style={{ color: 'var(--text-muted)' }} />
                   </div>
-                  <p className="text-zinc-900 dark:text-zinc-100 font-semibold">No services found</p>
-                  <p className="text-sm text-zinc-500 mt-1">Adjust your filters or search query to find what you're looking for.</p>
+                  <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>No services found</p>
+                  <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Adjust your filters or search query to find what you&apos;re looking for.</p>
                 </div>
               ) : (
                 servicesByCategory.map((cat: any) => {
@@ -495,22 +495,23 @@ export default function ServicesPage() {
                         {cat.services.map((service: Service) => (
                           <div
                             key={service.id}
-                            className={`group relative bg-white dark:bg-[#1a1a24] rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden border border-zinc-200 dark:border-zinc-700/50 min-h-[190px] ${style.borderClass}`}
+                            className="card group relative flex flex-col justify-between overflow-hidden min-h-[190px]"
+                            style={{ padding: 0 }}
                           >
                             <div className="p-5 flex-1 flex flex-col gap-2">
                               <div className="flex justify-between items-start gap-3">
                                 <div className="flex items-center gap-3">
                                   <div 
-                                    className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
                                     style={style.iconBgStyle}
                                   >
                                     <CatIcon style={{ color: style.iconColor }} size={20} strokeWidth={2} />
                                   </div>
                                   <div>
-                                    <h3 className="font-bold text-zinc-900 dark:text-zinc-100 text-[15px] leading-tight mb-1.5">
+                                    <h3 className="font-semibold text-[15px] leading-tight mb-1.5" style={{ color: 'var(--text-primary)' }}>
                                       {service.name}
                                     </h3>
-                                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider ${style.badgeClass}`}>
+                                    <span className={`badge ${style.badgeClass}`}>
                                       {service.unit}
                                     </span>
                                   </div>
@@ -542,16 +543,16 @@ export default function ServicesPage() {
                               )}
                             </div>
                             
-                            <div className="px-5 py-3 bg-zinc-50 dark:bg-zinc-900/50 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                            <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--surface-elevated)' }}>
                               <div>
-                                <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block mb-0.5">Base Price</span>
-                                <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                <span className="text-[11px] font-medium block mb-0.5" style={{ color: 'var(--text-muted)' }}>Base price</span>
+                                <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                                   {formatCurrency(service.base_price || 0)}
                                 </span>
                               </div>
                               <div className="text-right">
-                                <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block mb-0.5">Tax Rate</span>
-                                <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">{service.tax_rate}% GST</span>
+                                <span className="text-[11px] font-medium block mb-0.5" style={{ color: 'var(--text-muted)' }}>Tax rate</span>
+                                <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{service.tax_rate}% GST</span>
                               </div>
                             </div>
                           </div>
@@ -567,12 +568,12 @@ export default function ServicesPage() {
           {activeTab === 'packages' && (
             <div className="space-y-4">
               {processedPackages.length === 0 ? (
-                <div className="p-12 rounded-xl text-center border border-dashed border-zinc-300 dark:border-zinc-700 bg-white/50 dark:bg-zinc-900/50">
-                  <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mx-auto mb-3">
-                    <PackageIcon className="w-5 h-5 text-zinc-400" />
+                <div className="card" style={{ padding: '3rem', textAlign: 'center' }}>
+                  <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--surface-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.75rem' }}>
+                    <PackageIcon className="w-5 h-5" style={{ color: 'var(--text-muted)' }} />
                   </div>
-                  <p className="text-zinc-900 dark:text-zinc-100 font-semibold">No packages found</p>
-                  <p className="text-sm text-zinc-500 mt-1">Create a package to bundle services together.</p>
+                  <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>No packages found</p>
+                  <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Create a package to bundle services together.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -583,20 +584,21 @@ export default function ServicesPage() {
                     return (
                       <div
                         key={pkg.id}
-                        className="group relative bg-white dark:bg-[#1a1a24] rounded-xl shadow-sm hover:shadow-md transition-all duration-200 border border-zinc-200 dark:border-zinc-700/50 flex flex-col justify-between overflow-hidden border-l-4 border-l-violet-500"
+                        className="card group relative flex flex-col justify-between overflow-hidden"
+                        style={{ padding: 0 }}
                       >
                         <div className="p-5 flex-1">
                           <div className="flex justify-between items-start gap-3 mb-3">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-lg bg-violet-50 dark:bg-violet-900/20 flex items-center justify-center flex-shrink-0">
-                                <PackageIcon className="text-violet-600 dark:text-violet-400" size={20} strokeWidth={2} />
+                              <div className="home-ic" style={{ width: 40, height: 40, borderRadius: 12 }}>
+                                <PackageIcon size={20} strokeWidth={2} />
                               </div>
                               <div>
-                                <h3 className="font-bold text-zinc-900 dark:text-zinc-100 text-[15px] leading-tight mb-1">
+                                <h3 className="font-semibold text-[15px] leading-tight mb-1" style={{ color: 'var(--text-primary)' }}>
                                   {pkg.name}
                                 </h3>
                                 <div className="flex items-center gap-2">
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400">
+                                  <span className="badge badge-accent">
                                     {servicesInPackage.length} Services
                                   </span>
                                 </div>

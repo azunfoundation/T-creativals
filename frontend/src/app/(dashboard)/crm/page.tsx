@@ -837,14 +837,15 @@ export default function LeadsPage() {
                       background: isOver
                         ? 'var(--surface-hover)'
                         : stage.color
-                          ? `color-mix(in srgb, ${stage.color} 6%, var(--surface))`
+                          ? `color-mix(in srgb, ${stage.color} 5%, var(--surface))`
                           : 'var(--surface)',
-                      border: isOver ? '2px dashed var(--accent)' : '1px solid var(--border)',
-                      borderRadius: 'var(--radius-lg)',
+                      border: isOver ? '2px dashed var(--accent)' : 'none',
+                      boxShadow: 'var(--shadow-card)',
+                      borderRadius: '22px',
                       display: 'flex',
                       flexDirection: 'column',
                       maxHeight: 'calc(100vh - 300px)',
-                      transition: 'background var(--transition-fast), border var(--transition-fast)'
+                      transition: 'background var(--transition-fast)'
                     }}
                   >
                     {/* Stage Header */}
@@ -854,7 +855,7 @@ export default function LeadsPage() {
                           <span style={{ width: 9, height: 9, borderRadius: '50%', background: stage.color, display: 'inline-block', flexShrink: 0 }} />
                           <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{stage.name}</span>
                         </div>
-                        <span style={{ fontSize: '0.6875rem', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '9999px', padding: '1px 7px', color: 'var(--text-secondary)', fontWeight: 700, flexShrink: 0 }}>
+                        <span style={{ fontSize: '0.75rem', background: 'var(--pill-track)', borderRadius: '9999px', padding: '2px 8px', color: 'var(--text-secondary)', fontWeight: 600, flexShrink: 0 }}>
                           {stageLeads.length}
                         </span>
                       </div>
@@ -890,9 +891,9 @@ export default function LeadsPage() {
                               className="crm-kanban-card"
                               style={{
                                 background: 'var(--surface)',
-                                border: '1px solid var(--border)',
-                                borderRadius: 'var(--radius-md)',
-                                padding: '0.75rem 0.875rem',
+                                border: 'none',
+                                borderRadius: '16px',
+                                padding: '0.8125rem 0.9375rem',
                                 cursor: 'grab',
                                 boxShadow: 'var(--shadow-sm)'
                               }}

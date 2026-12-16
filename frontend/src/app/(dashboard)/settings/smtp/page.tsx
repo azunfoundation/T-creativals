@@ -156,17 +156,19 @@ export default function SmtpSettingsPage() {
       )}
 
       <div className="card">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Mail size={18} style={{ color: 'var(--accent)' }} />
-            <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>Mail/SMTP Settings</h2>
-            <HelpIcon
-              title="Mail/SMTP Settings"
-              content={{
-                what: 'The outgoing mail server this app uses to send welcome emails, quotes, invoices, payslips, and notification emails.',
-                why: 'Without a working SMTP configuration, none of those emails leave the server — always send a test email after changing anything here.',
-              }}
-            />
+        <div className="calm-head" style={{ marginBottom: '1.25rem' }}>
+          <div>
+            <h1 className="calm-title" style={{ fontSize: '1.375rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              Mail &amp; SMTP
+              <HelpIcon
+                title="Mail/SMTP Settings"
+                content={{
+                  what: 'The outgoing mail server this app uses to send welcome emails, quotes, invoices, payslips, and notification emails.',
+                  why: 'Without a working SMTP configuration, none of those emails leave the server — always send a test email after changing anything here.',
+                }}
+              />
+            </h1>
+            <p className="calm-sub">Outgoing email server for invoices, quotes, payslips, and alerts</p>
           </div>
           <HowToUseGuide
             moduleKey="settings_smtp"
@@ -196,7 +198,7 @@ export default function SmtpSettingsPage() {
             Configure the default outgoing SMTP server used by Creativals OS to dispatch onboarding credentials, quotes, invoice notices, and payslip alerts.
           </p>
 
-          <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: '1fr 1fr' }}>
+          <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
             <div className="form-group">
               <label className="form-label">SMTP Host *</label>
               <input
@@ -222,7 +224,7 @@ export default function SmtpSettingsPage() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: '1fr 1fr' }}>
+          <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
             <div className="form-group">
               <label className="form-label">SMTP Username *</label>
               <input

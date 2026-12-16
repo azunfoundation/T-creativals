@@ -113,6 +113,10 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             flex-direction: column;
             width: 240px;
             flex-shrink: 0;
+            position: sticky;
+            top: 1rem;
+            max-height: calc(100dvh - 156px);
+            overflow-y: auto;
             background: var(--surface);
             border: 1px solid transparent;
             border-radius: var(--radius-lg);
@@ -156,19 +160,8 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
           id="settings-nav-select"
           value={pathname}
           onChange={(e) => router.push(e.target.value)}
-          className="form-control"
-          style={{
-            width: '100%',
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            borderRadius: 'var(--radius-md)',
-            padding: '0.75rem 1rem',
-            color: 'var(--text-primary)',
-            fontSize: '0.875rem',
-            fontWeight: 500,
-            outline: 'none',
-            cursor: 'pointer',
-          }}
+          className="form-input"
+          style={{ cursor: 'pointer' }}
         >
           {tabs.map((tab) => (
             <option key={tab.href} value={tab.href}>

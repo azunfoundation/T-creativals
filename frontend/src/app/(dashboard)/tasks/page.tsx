@@ -876,25 +876,26 @@ export default function TasksPage() {
                       flex: 1,
                       minWidth: '240px',
                       background: 'var(--surface)',
-                      border: '1px solid var(--border)',
-                      borderRadius: 'var(--radius-lg)',
+                      border: 'none',
+                      boxShadow: 'var(--shadow-card)',
+                      borderRadius: '22px',
                       display: 'flex',
                       flexDirection: 'column',
                       maxHeight: 'calc(100vh - 340px)',
-                      transition: 'background var(--transition-fast), border var(--transition-fast)'
+                      transition: 'background var(--transition-fast)'
                     }}
                   >
                     {/* Column Title */}
-                    <div style={{ padding: '0.875rem 1rem', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+                    <div style={{ padding: '0.875rem 1rem', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <span style={{ width: 10, height: 10, borderRadius: '50%', background: col.color, flexShrink: 0 }} />
+                        <span style={{ width: 9, height: 9, borderRadius: '50%', background: col.color, flexShrink: 0 }} />
                         <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>{col.label}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <span style={{ fontSize: '0.75rem', background: 'var(--surface-elevated)', border: '1px solid var(--border)', borderRadius: '9999px', padding: '1px 7px', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                        <span style={{ fontSize: '0.75rem', background: 'var(--pill-track)', borderRadius: '9999px', padding: '2px 8px', color: 'var(--text-secondary)', fontWeight: 600 }}>
                           {colTasks.length}
                         </span>
-                        <button style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '2px 4px', borderRadius: 'var(--radius-sm)' }}>
+                        <button style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '2px 4px', borderRadius: '8px' }}>
                           <MoreHorizontal size={15} />
                         </button>
                       </div>
@@ -911,8 +912,8 @@ export default function TasksPage() {
                           className="crm-kanban-card"
                           style={{
                             background: 'var(--surface-elevated)',
-                            border: '1px solid var(--border)',
-                            borderRadius: 'var(--radius-md)',
+                            border: 'none',
+                            borderRadius: '16px',
                             padding: '0.875rem',
                             cursor: 'grab',
                             display: 'flex',

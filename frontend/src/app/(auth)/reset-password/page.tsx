@@ -76,13 +76,7 @@ function ResetPasswordForm() {
       </div>
 
       {success ? (
-        <div style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-lg)',
-          padding: '2rem',
-          textAlign: 'center',
-        }}>
+        <div className="card" style={{ padding: '2rem', textAlign: 'center' }}>
           <div style={{
             width: 56, height: 56, borderRadius: '50%',
             background: 'rgba(34,197,94,0.15)',

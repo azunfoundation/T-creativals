@@ -78,7 +78,7 @@ function SvgChart({ data, type = 'bar' }: ChartProps) {
     const cy = 110;
 
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', padding: '1rem', background: 'var(--surface-elevated)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', marginTop: '0.75rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', padding: '1rem', background: 'var(--surface-elevated)', borderRadius: '18px', border: 'none', marginTop: '0.75rem' }}>
         <svg width={220} height={220}>
           {data.map((slice, i) => {
             const angle = (slice.value / total) * 360;
@@ -120,7 +120,7 @@ function SvgChart({ data, type = 'bar' }: ChartProps) {
   }
 
   return (
-    <div style={{ padding: '1rem', background: 'var(--surface-elevated)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', marginTop: '0.75rem', overflowX: 'auto' }}>
+    <div style={{ padding: '1rem', background: 'var(--surface-elevated)', borderRadius: '18px', border: 'none', marginTop: '0.75rem', overflowX: 'auto' }}>
       <svg width={width} height={height}>
         {/* Draw Grid Lines */}
         {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
@@ -771,36 +771,19 @@ export default function AiPage() {
               </span>
             )}
             
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <HowToUseGuide moduleKey="ai-assistant" title="How the AI Assistant Works" content={AI_HOWTO} />
               <Link
                 href="/ai/automations"
                 title="Manage Automations"
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '0.5rem',
-                  padding: '0.4rem 0.875rem',
-                  background: 'var(--surface-elevated)', color: 'var(--text-secondary)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: '0.8125rem', fontWeight: 600,
-                  transition: 'all 0.15s ease',
-                  textDecoration: 'none',
-                }}
-                className="hover:text-primary"
+                className="btn btn-secondary btn-sm"
               >
                 <Sliders size={14} /> Manage Automations
               </Link>
               <button
                 onClick={handleStartVoiceCall}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '0.5rem',
-                  padding: '0.4rem 0.875rem',
-                  background: 'var(--accent-subtle)', color: 'var(--accent)',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: '0.8125rem', fontWeight: 600,
-                  transition: 'all 0.15s ease',
-                }}
-                className="hover:brightness-110"
+                className="btn btn-sm"
+                style={{ background: 'var(--accent-subtle)', color: 'var(--accent-tx)' }}
               >
                 <Phone size={14} /> AI Voice Call
               </button>

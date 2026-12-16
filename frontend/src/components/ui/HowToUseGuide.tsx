@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HelpCircle, X } from 'lucide-react';
 
 export interface HowToUseSection {
@@ -27,49 +28,79 @@ export function GuideBody({ title, content, onClose }: { title: string; content:
     return () => window.removeEventListener('keydown', handler);
   }, [onClose]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
-      style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}
+      data-top-layer
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 10000,
+        background: 'rgba(11, 11, 13, 0.45)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '1.5rem',
+      }}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         style={{
-          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)',
-          maxWidth: '560px', width: '100%', maxHeight: '85vh', display: 'flex', flexDirection: 'column',
-          boxShadow: 'var(--shadow-lg)', animation: 'slideUp 0.2s ease',
+          background: 'var(--surface)',
+          border: 'none',
+          borderRadius: '24px',
+          maxWidth: '540px',
+          width: '100%',
+          maxHeight: 'min(82vh, calc(100dvh - 48px))',
+          display: 'flex',
+          flexDirection: 'column',
+          boxShadow: 'var(--shadow-lg)',
+          animation: 'sheetIn 0.24s var(--ease-out)',
+          overflow: 'hidden',
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-          <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
-            <HelpCircle size={18} style={{ color: 'var(--accent)' }} />
+        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+          <h3 style={{ fontSize: '1.0625rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
+            <span className="home-ic" style={{ width: 30, height: 30, borderRadius: 9 }}>
+              <HelpCircle size={16} />
+            </span>
             {title}
           </h3>
-          <button onClick={onClose} style={{ width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', borderRadius: 'var(--radius-sm)', background: 'none', border: 'none', cursor: 'pointer' }} className="hover:text-primary hover:bg-surface-elevated">
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-ghost btn-sm btn-icon"
+            aria-label="Close guide"
+          >
             <X size={16} />
           </button>
         </div>
 
-        <div style={{ padding: '1.5rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={{ padding: '1.375rem 1.5rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>{content.overview}</p>
 
           {content.sections.map((section, i) => (
             <div key={i}>
-              <h4 style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.02em' }}>
+              <h4 style={{ fontSize: '0.84375rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.375rem' }}>
                 {section.heading}
               </h4>
-              <ul style={{ margin: 0, paddingLeft: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+              <ul style={{ margin: 0, paddingLeft: '1.15rem', display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
                 {section.items.map((item, j) => (
-                  <li key={j} style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{item}</li>
+                  <li key={j} style={{ fontSize: '0.84375rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>{item}</li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

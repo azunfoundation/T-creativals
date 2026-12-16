@@ -129,10 +129,10 @@ export default function ProfilePage() {
       )}
 
       <div className="card">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <UserIcon size={18} style={{ color: 'var(--accent)' }} />
-            <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>My Profile Details</h2>
+        <div className="calm-head" style={{ marginBottom: '1.25rem' }}>
+          <div>
+            <h1 className="calm-title" style={{ fontSize: '1.375rem' }}>My Profile</h1>
+            <p className="calm-sub">Personal contact details, avatar, and recent sign-in activity</p>
           </div>
           <HowToUseGuide
             moduleKey="settings_profile"
@@ -162,7 +162,7 @@ export default function ProfilePage() {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           
           {/* Avatar Preview */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', padding: '1rem', background: 'var(--surface-elevated)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', padding: '1rem', background: 'var(--surface-elevated)', borderRadius: '18px', border: 'none' }}>
             <div className="avatar avatar-lg" style={{ width: 64, height: 64, fontSize: '1.5rem', fontWeight: 600, flexShrink: 0 }}>
               {avatarUrl && !imageError ? (
                 <img 

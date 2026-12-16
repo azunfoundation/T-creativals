@@ -410,11 +410,6 @@ export default function DangerZonePage() {
         
         {/* CARD 1: PLATFORM RESET */}
         <div className="card" style={{ 
-          border: '1px solid var(--border)', 
-          borderLeft: '4px solid var(--danger)',
-          background: 'var(--surface)',
-          padding: '1.5rem',
-          boxShadow: 'var(--shadow-sm)',
           display: 'flex',
           flexDirection: 'column',
           gap: '1rem'
@@ -422,10 +417,10 @@ export default function DangerZonePage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
             <div style={{ flex: 1, minWidth: '280px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--danger)', background: 'var(--danger-subtle)', padding: '0.2rem 0.5rem', borderRadius: '4px', fontWeight: 700, textTransform: 'uppercase' }}>
+                <span className="badge badge-danger">
                   Operational Wipe
                 </span>
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                <h2 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
                   Reset Platform Data
                 </h2>
               </div>
@@ -436,7 +431,7 @@ export default function DangerZonePage() {
             <button
               onClick={() => { setActiveModal('platform'); clearForm(); }}
               className="btn btn-danger"
-              style={{ background: 'var(--danger)', color: '#fff', fontWeight: 600, padding: '0.6rem 1.25rem' }}
+              style={{ background: 'var(--danger)', color: '#fff' }}
             >
               Reset Entire Platform
             </button>
@@ -445,11 +440,6 @@ export default function DangerZonePage() {
 
         {/* CARD 2: RESET MODULE DATA */}
         <div className="card" style={{ 
-          border: '1px solid var(--border)', 
-          borderLeft: '4px solid var(--accent)',
-          background: 'var(--surface)',
-          padding: '1.5rem',
-          boxShadow: 'var(--shadow-sm)',
           display: 'flex',
           flexDirection: 'column',
           gap: '1rem'
@@ -457,10 +447,10 @@ export default function DangerZonePage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
             <div style={{ flex: 1, minWidth: '280px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--accent)', background: 'var(--accent-subtle)', padding: '0.2rem 0.5rem', borderRadius: '4px', fontWeight: 700, textTransform: 'uppercase' }}>
+                <span className="badge badge-accent">
                   Selective Wipe
                 </span>
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                <h2 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
                   Reset Module Data
                 </h2>
               </div>
@@ -472,18 +462,8 @@ export default function DangerZonePage() {
               <select
                 value={selectedModule}
                 onChange={(e) => setSelectedModule(e.target.value)}
-                className="form-control"
-                style={{ 
-                  background: 'var(--surface-elevated)', 
-                  border: '1px solid var(--border)', 
-                  borderRadius: 'var(--radius-md)',
-                  padding: '0.6rem 0.75rem',
-                  color: 'var(--text-primary)',
-                  fontSize: '0.875rem',
-                  outline: 'none',
-                  minWidth: '240px',
-                  cursor: 'pointer'
-                }}
+                className="form-input"
+                style={{ width: 'auto', minWidth: '240px', cursor: 'pointer' }}
               >
                 <option value="">Select a Module to Reset...</option>
                 {modules.map(mod => (
@@ -494,7 +474,6 @@ export default function DangerZonePage() {
                 disabled={!selectedModule}
                 onClick={() => { setActiveModal('module'); clearForm(); }}
                 className="btn btn-secondary"
-                style={{ fontWeight: 600, padding: '0.6rem 1.25rem' }}
               >
                 Configure Reset
               </button>
@@ -504,11 +483,7 @@ export default function DangerZonePage() {
 
         {/* CARD 3: FACTORY RESET */}
         <div className="card" style={{ 
-          border: '1px solid var(--border)', 
-          borderLeft: '4px solid var(--danger)',
-          background: 'rgba(239, 68, 68, 0.01)',
-          padding: '1.5rem',
-          boxShadow: 'var(--shadow-sm)',
+          background: 'color-mix(in srgb, var(--danger) 4%, var(--surface))',
           display: 'flex',
           flexDirection: 'column',
           gap: '1rem'
@@ -516,10 +491,10 @@ export default function DangerZonePage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
             <div style={{ flex: 1, minWidth: '280px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '0.75rem', color: '#fff', background: 'var(--danger)', padding: '0.2rem 0.5rem', borderRadius: '4px', fontWeight: 700, textTransform: 'uppercase' }}>
+                <span className="badge badge-danger" style={{ background: 'var(--danger)', color: '#fff' }}>
                   Full Reinstall
                 </span>
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--danger)', margin: 0 }}>
+                <h2 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--danger)', margin: 0 }}>
                   Factory Reset
                 </h2>
               </div>

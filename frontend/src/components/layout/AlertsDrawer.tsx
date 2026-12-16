@@ -249,9 +249,10 @@ export default function AlertsDrawer({ open, onClose }: AlertsDrawerProps) {
         style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(0,0,0,0.4)',
-          backdropFilter: 'blur(3px)',
-          zIndex: 60,
+          background: 'rgba(11, 11, 13, 0.42)',
+          backdropFilter: 'blur(8px)',
+          WebkitBackdropFilter: 'blur(8px)',
+          zIndex: 9600,
         }}
         onClick={onClose}
       />
@@ -266,13 +267,13 @@ export default function AlertsDrawer({ open, onClose }: AlertsDrawerProps) {
           top: 0,
           right: 0,
           bottom: 0,
-          width: 420,
+          width: 'min(420px, 100vw)',
           background: 'var(--surface)',
-          borderLeft: '1px solid var(--border)',
-          zIndex: 61,
+          borderLeft: 'none',
+          zIndex: 9601,
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '-4px 0 24px rgba(0,0,0,0.1)',
+          boxShadow: 'var(--shadow-lg)',
           animation: 'slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >

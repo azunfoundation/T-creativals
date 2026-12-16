@@ -78,16 +78,8 @@ function DeptCard({
   return (
     <div
       className="card"
-      style={{ padding: '1.25rem', position: 'relative', overflow: 'hidden' }}
+      style={{ padding: '1.375rem', position: 'relative' }}
     >
-      {/* Color accent bar */}
-      <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0,
-        height: 3,
-        background: dept.color || 'var(--accent)',
-        borderRadius: 'var(--radius-lg) var(--radius-lg) 0 0',
-      }} />
-
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '0.75rem' }}>

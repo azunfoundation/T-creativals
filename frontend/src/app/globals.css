@@ -615,10 +615,12 @@ button.card:hover,
   inset: 0;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(4px);
-  z-index: 50;
+  z-index: 9500;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 1.5rem;
+  overflow-y: auto;
   animation: fadeIn var(--transition-base) ease;
 }
 
@@ -666,9 +668,9 @@ button.card:hover,
 .cmdk-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(6px);
-  z-index: 100;
+  background: rgba(11, 11, 13, 0.5);
+  backdrop-filter: blur(8px);
+  z-index: 9800;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -2777,13 +2779,7 @@ textarea.form-input {
   min-height: 5rem;
   line-height: 1.5;
 }
-/* Required fields are marked automatically. */
-.form-label:has(+ :is(input, select, textarea)[required])::after,
-.form-label:has(+ * > :is(input, select, textarea)[required])::after {
-  content: ' *';
-  color: var(--danger);
-  font-weight: 600;
-}
+/* Required markers live directly in field labels to avoid duplicate "* *" tokens. */
 /* Browser autofill no longer paints a white/yellow box in dark mode. */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
@@ -3478,7 +3474,18 @@ body:has([role='alertdialog']) {
   padding: 2rem max(2rem, calc((100% - 1320px) / 2)) 3rem;
 }
 
-.page-enter { animation: pageIn 0.28s ease both; }
+.page-enter { animation: pageIn 0.24s ease; }
+
+.shell .page-content:has(.overlay),
+.shell .page-content:has([role="dialog"]),
+.shell .page-content:has([role="alertdialog"]) {
+  position: relative;
+  z-index: 9500;
+}
+.shell .page-content:has(.overlay) .page-enter,
+.shell .page-content:has([role="dialog"]) .page-enter {
+  animation: none;
+}
 
 @keyframes pageIn {
   from { opacity: 0; }
@@ -3541,7 +3548,7 @@ body:has([role='alertdialog']) {
   .shell .page-content { padding: 1.25rem 1rem 2rem; }
 }
 
-@media (max-width: 1439px) {
+@media (max-width: 1180px) {
   .tnav-search-label, .tnav-kbd { display: none; }
   .tnav-search { width: 38px; padding: 0; justify-content: center; }
 }
@@ -3652,15 +3659,16 @@ select.form-input { cursor: pointer; }
 .data-table tbody tr { transition: background 0.15s ease; }
 
 .overlay {
-  background: rgba(0, 0, 0, 0.38);
+  background: rgba(11, 11, 13, 0.44);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 
 .modal {
-  border: 1px solid var(--border-subtle);
-  border-radius: 26px;
-  animation: sheetIn 0.32s var(--ease-out);
+  border: none;
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+  animation: sheetIn 0.28s var(--ease-out);
 }
 
 .modal-header,

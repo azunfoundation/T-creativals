@@ -282,8 +282,8 @@ export default function GeneralSettingsPage() {
           <form onSubmit={handleCompanySubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             
             {/* Logo Preview & Upload */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', padding: '1rem', background: 'var(--surface-elevated)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', marginBottom: '0.5rem' }}>
-              <div style={{ width: 64, height: 64, borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', padding: '1rem', background: 'var(--surface-elevated)', borderRadius: '18px', border: 'none', marginBottom: '0.5rem' }}>
+              <div style={{ width: 64, height: 64, borderRadius: '14px', border: '1px solid var(--border-subtle)', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
                 {logoUrl && !logoImageError ? (
                   <img 
                     src={logoUrl} 
@@ -369,7 +369,7 @@ export default function GeneralSettingsPage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: '1fr 1fr' }}>
+            <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
               <div className="form-group">
                 <label className="form-label">Default System Timezone *</label>
                 <div style={{ position: 'relative' }}>
@@ -528,12 +528,12 @@ export default function GeneralSettingsPage() {
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           padding: '0.625rem 0.875rem',
-                          borderRadius: 'var(--radius-md)',
+                          borderRadius: '14px',
                           background: isActive ? 'var(--accent-subtle)' : 'var(--surface-elevated)',
-                          border: isActive ? '1px solid var(--accent)' : '1px solid var(--border)',
+                          border: isActive ? '1.5px solid var(--accent)' : '1.5px solid transparent',
                           cursor: isDefault ? 'default' : 'pointer',
                           transition: 'all 0.15s ease',
-                          opacity: isDefault ? 0.8 : 1,
+                          opacity: isDefault ? 0.85 : 1,
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -542,15 +542,7 @@ export default function GeneralSettingsPage() {
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                           {isDefault && (
-                            <span style={{
-                              fontSize: '0.625rem',
-                              fontWeight: 700,
-                              textTransform: 'uppercase',
-                              background: 'var(--accent)',
-                              color: '#fff',
-                              padding: '2px 6px',
-                              borderRadius: '4px',
-                            }}>Base Default</span>
+                            <span className="badge badge-accent">Base default</span>
                           )}
                           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                             Active: {isActive ? 'Yes' : 'No'}

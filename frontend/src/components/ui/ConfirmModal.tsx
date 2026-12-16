@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle } from 'lucide-react';
 
 interface ConfirmModalProps {
@@ -63,15 +64,18 @@ export function ConfirmModal({
     return () => window.removeEventListener('keydown', handler);
   }, [onCancel]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
       data-top-layer
       style={{
-        position: 'fixed', inset: 0, zIndex: 1000,
-        background: 'rgba(0,0,0,0.6)',
-        backdropFilter: 'blur(4px)',
+        position: 'fixed', inset: 0, zIndex: 10000,
+        background: 'rgba(11, 11, 13, 0.48)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '1rem',
+        padding: '1.5rem',
       }}
       onClick={onCancel}
     >
@@ -82,14 +86,14 @@ export function ConfirmModal({
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-message"
         style={{
-          background: 'var(--surface-elevated)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-lg)',
+          background: 'var(--surface)',
+          border: 'none',
+          borderRadius: '24px',
           padding: '1.5rem',
           maxWidth: 420,
           width: '100%',
           boxShadow: 'var(--shadow-lg)',
-          animation: 'slideUp 0.2s ease',
+          animation: 'sheetIn 0.22s var(--ease-out)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -129,19 +133,7 @@ export function ConfirmModal({
             ref={cancelRef}
             type="button"
             onClick={onCancel}
-            style={{
-              padding: '0.5rem 1.125rem',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border)',
-              background: 'var(--surface)',
-              color: 'var(--text-secondary)',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--surface-hover)'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--surface)'; }}
+            className="btn btn-secondary"
           >
             {cancelLabel}
           </button>
@@ -149,24 +141,14 @@ export function ConfirmModal({
             ref={confirmRef}
             type="button"
             onClick={onConfirm}
-            style={{
-              padding: '0.5rem 1.125rem',
-              borderRadius: 'var(--radius-md)',
-              border: 'none',
-              background: danger ? 'var(--danger)' : 'var(--accent)',
-              color: '#fff',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = '0.85'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = '1'; }}
+            className={danger ? 'btn btn-danger' : 'btn btn-primary'}
+            style={danger ? { background: 'var(--danger)', color: '#fff' } : undefined}
           >
             {confirmLabel}
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

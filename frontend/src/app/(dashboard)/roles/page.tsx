@@ -399,8 +399,7 @@ export default function RolesPage() {
                       {canManageRoles && !isProtectedRole && (
                         <button
                           onClick={() => setIsDeleteConfirmOpen(true)}
-                          className="btn btn-secondary"
-                          style={{ padding: '0.5rem', background: 'none', border: '1px solid var(--danger-subtle)', color: 'var(--danger)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          className="btn btn-danger btn-icon"
                           title="Delete Role"
                         >
                           <Trash2 size={15} />
@@ -534,27 +533,29 @@ export default function RolesPage() {
 
       {/* ── CREATE ROLE MODAL ─────────────────────────────────────── */}
       {isCreateModalOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }} onClick={() => setIsCreateModalOpen(false)}>
-          <div style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '1.5rem', maxWidth: 450, width: '100%', boxShadow: 'var(--shadow-lg)' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-              <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Create Custom Role</h3>
-              <button onClick={() => setIsCreateModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={18} /></button>
+        <div className="overlay" onClick={() => setIsCreateModalOpen(false)}>
+          <div className="modal" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3 className="modal-title" style={{ margin: 0 }}>Create Custom Role</h3>
+              <button onClick={() => setIsCreateModalOpen(false)} className="btn btn-ghost btn-sm btn-icon" aria-label="Close"><X size={16} /></button>
             </div>
             <form onSubmit={(e) => {
               e.preventDefault();
               const slug = newRoleName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '');
               createMutation.mutate({ name: slug, description: newRoleDescription });
-            }} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div className="form-group">
-                <label className="form-label">Role Key Name *</label>
-                <input required type="text" placeholder="e.g. support-agent" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} className="form-input" />
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>Lowercased and slugified automatically. Starts with zero permissions — add them after creating.</span>
+            }}>
+              <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Role Key Name *</label>
+                  <input required type="text" placeholder="e.g. support-agent" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} className="form-input" />
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>Lowercased and slugified automatically. Starts with zero permissions — add them after creating.</span>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Description</label>
+                  <textarea placeholder="Brief description of the role's purpose..." value={newRoleDescription} onChange={(e) => setNewRoleDescription(e.target.value)} className="form-input" style={{ minHeight: '80px', resize: 'vertical', fontFamily: 'inherit' }} />
+                </div>
               </div>
-              <div className="form-group">
-                <label className="form-label">Description</label>
-                <textarea placeholder="Brief description of the role's purpose..." value={newRoleDescription} onChange={(e) => setNewRoleDescription(e.target.value)} className="form-input" style={{ minHeight: '80px', resize: 'vertical', fontFamily: 'inherit' }} />
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.5rem' }}>
+              <div className="modal-footer">
                 <button type="button" onClick={() => setIsCreateModalOpen(false)} className="btn btn-secondary">Cancel</button>
                 <button type="submit" disabled={createMutation.isPending} className="btn btn-primary">
                   {createMutation.isPending ? 'Creating...' : 'Create Role'}
@@ -567,11 +568,11 @@ export default function RolesPage() {
 
       {/* ── CLONE ROLE MODAL ──────────────────────────────────────── */}
       {isCloneModalOpen && selectedRole && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }} onClick={() => setIsCloneModalOpen(false)}>
-          <div style={{ background: 'var(--surface-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '1.5rem', maxWidth: 450, width: '100%', boxShadow: 'var(--shadow-lg)' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-              <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Clone Role: {selectedRole.display_name || selectedRole.name}</h3>
-              <button onClick={() => setIsCloneModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={18} /></button>
+        <div className="overlay" onClick={() => setIsCloneModalOpen(false)}>
+          <div className="modal" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3 className="modal-title" style={{ margin: 0 }}>Clone Role: {selectedRole.display_name || selectedRole.name}</h3>
+              <button onClick={() => setIsCloneModalOpen(false)} className="btn btn-ghost btn-sm btn-icon" aria-label="Close"><X size={16} /></button>
             </div>
             <form onSubmit={(e) => {
               e.preventDefault();
@@ -580,17 +581,19 @@ export default function RolesPage() {
                 .map((name) => permNameToId[name])
                 .filter((id): id is number => id !== undefined);
               cloneMutation.mutate({ name: slug, description: newRoleDescription, sourcePermIds: permIds });
-            }} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div className="form-group">
-                <label className="form-label">New Role Key Name *</label>
-                <input required type="text" placeholder="e.g. support-agent" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} className="form-input" />
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>Lowercased and slugified automatically. Starts with a copy of {selectedRole.display_name || selectedRole.name}&apos;s current permissions.</span>
+            }}>
+              <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div className="form-group">
+                  <label className="form-label">New Role Key Name *</label>
+                  <input required type="text" placeholder="e.g. support-agent" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} className="form-input" />
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>Lowercased and slugified automatically. Starts with a copy of {selectedRole.display_name || selectedRole.name}&apos;s current permissions.</span>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Description</label>
+                  <textarea placeholder="Brief description of the role's purpose..." value={newRoleDescription} onChange={(e) => setNewRoleDescription(e.target.value)} className="form-input" style={{ minHeight: '80px', resize: 'vertical', fontFamily: 'inherit' }} />
+                </div>
               </div>
-              <div className="form-group">
-                <label className="form-label">Description</label>
-                <textarea placeholder="Brief description of the role's purpose..." value={newRoleDescription} onChange={(e) => setNewRoleDescription(e.target.value)} className="form-input" style={{ minHeight: '80px', resize: 'vertical', fontFamily: 'inherit' }} />
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.5rem' }}>
+              <div className="modal-footer">
                 <button type="button" onClick={() => setIsCloneModalOpen(false)} className="btn btn-secondary">Cancel</button>
                 <button type="submit" disabled={cloneMutation.isPending} className="btn btn-primary">
                   {cloneMutation.isPending ? 'Cloning...' : 'Clone Role'}
